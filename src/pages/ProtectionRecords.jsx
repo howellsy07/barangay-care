@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useRole } from '../context/RoleContext';
+import { useData } from '../context/DataContext';
 
 const categories = [
   { value: 'All', labelKey: 'protection.filterAll' },
@@ -45,84 +46,6 @@ const statusStyles = {
   'Under Monitoring': 'bg-amber-50 text-amber-800 ring-amber-200',
   Closed: 'bg-slate-100 text-slate-700 ring-slate-200',
 };
-
-const initialCases = [
-  {
-    id: 'PRT-2026-018',
-    category: 'VAWC',
-    clientName: 'Elena Marquez',
-    maskedName: 'VAWC-ANON-014',
-    ageGroup: 'Adult (18–59)',
-    purok: 'Purok 2',
-    risk: 'Immediate / High Risk',
-    status: 'BPO Issued',
-    date: '2026-12-10',
-    referrals: ['Barangay Protection Order (BPO)', 'PNP Women & Children Desk', 'DSWD Social Worker'],
-    isSensitive: true,
-    narrativeKey: 'protection.sampleVawcNarrative',
-    notes: [{ textKey: 'protection.sampleVawcNote', date: '2026-12-10' }],
-  },
-  {
-    id: 'PRT-2026-017',
-    category: 'BCPC',
-    clientName: 'Noel Santiago',
-    maskedName: 'BCPC-MINOR-009',
-    ageGroup: 'Minor (<18)',
-    purok: 'Purok 5',
-    risk: 'Moderate',
-    status: 'Referred to CSWDO / PNP',
-    date: '2026-12-08',
-    referrals: ['Cabuyao CSWDO', 'PNP Women & Children Desk'],
-    isSensitive: true,
-    narrativeKey: 'protection.sampleBcpcNarrative',
-    notes: [{ textKey: 'protection.sampleBcpcNote', date: '2026-12-08' }],
-  },
-  {
-    id: 'PRT-2026-016',
-    category: 'Senior Citizen Welfare',
-    clientName: 'Lourdes Villanueva',
-    maskedName: 'SENIOR-CASE-016',
-    ageGroup: 'Senior (60+)',
-    purok: 'Purok 1',
-    risk: 'Routine Welfare Check',
-    status: 'Under Monitoring',
-    date: '2026-12-06',
-    referrals: ['Rural Health Unit'],
-    isSensitive: false,
-    narrativeKey: 'protection.sampleSeniorNarrative',
-    notes: [{ textKey: 'protection.sampleSeniorNote', date: '2026-12-06' }],
-  },
-  {
-    id: 'PRT-2026-015',
-    category: 'PWD Assistance',
-    clientName: 'Manuel Reyes',
-    maskedName: 'PWD-CASE-015',
-    ageGroup: 'Adult (18–59)',
-    purok: 'Purok 7',
-    risk: 'Moderate',
-    status: 'Active Intake',
-    date: '2026-12-04',
-    referrals: ['Cabuyao CSWDO', 'Rural Health Unit'],
-    isSensitive: false,
-    narrativeKey: 'protection.samplePwdNarrative',
-    notes: [],
-  },
-  {
-    id: 'PRT-2026-014',
-    category: 'VAWC',
-    clientName: 'Marisol Dela Cruz',
-    maskedName: 'VAWC-ANON-013',
-    ageGroup: 'Adult (18–59)',
-    purok: 'Purok 4',
-    risk: 'Moderate',
-    status: 'Closed',
-    date: '2026-11-29',
-    referrals: ['Cabuyao CSWDO'],
-    isSensitive: true,
-    narrativeKey: 'protection.sampleClosedNarrative',
-    notes: [{ textKey: 'protection.sampleClosedNote', date: '2026-11-29' }],
-  },
-];
 
 function createInitialReferralForm() {
   return {
@@ -208,7 +131,7 @@ function StatusBadge({ status, t }) {
 export default function ProtectionRecords() {
   const { lang, t } = useLanguage();
   const { role, currentUser } = useRole();
-  const [cases, setCases] = useState(initialCases);
+  const { protectionCases: cases, addProtectionCase, updateProtectionCase } = useData();
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [selectedCaseId, setSelectedCaseId] = useState(null);
@@ -402,7 +325,7 @@ export default function ProtectionRecords() {
       notes: [],
     };
 
-    setCases((currentCases) => [newCase, ...currentCases]);
+    addProtectionCase({ ...newCase, createdAt: new Date().toISOString() });
     setCategoryFilter('All');
     setSearch('');
     setSuccessCaseId(id);
@@ -411,24 +334,18 @@ export default function ProtectionRecords() {
 
   function updateCaseStatus(caseId, status) {
     const date = getLocalDate();
-    setCases((currentCases) =>
-      currentCases.map((caseRecord) =>
-        caseRecord.id === caseId ? { ...caseRecord, status, date } : caseRecord,
-      ),
-    );
+    updateProtectionCase(caseId, { status, date, createdAt: new Date().toISOString() });
   }
 
   function addConfidentialNote() {
     const note = noteDraft.trim();
     if (!note || !selectedCaseId) return;
     const date = getLocalDate();
-    setCases((currentCases) =>
-      currentCases.map((caseRecord) =>
-        caseRecord.id === selectedCaseId
-          ? { ...caseRecord, date, notes: [...caseRecord.notes, { text: note, date }] }
-          : caseRecord,
-      ),
-    );
+    updateProtectionCase(selectedCaseId, (caseRecord) => ({
+      date,
+      createdAt: new Date().toISOString(),
+      notes: [...caseRecord.notes, { text: note, date }],
+    }));
     setNoteDraft('');
   }
 

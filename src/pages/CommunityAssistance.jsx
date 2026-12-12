@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useRole } from '../context/RoleContext';
+import { useData } from '../context/DataContext';
 
 const categories = [
   { value: 'All', labelKey: 'assistance.categoryAll' },
@@ -63,98 +64,6 @@ const remarksKeys = {
   Released: 'assistance.remarkReleased',
   Declined: 'assistance.remarkDeclined',
 };
-
-const initialRequests = [
-  {
-    id: 'AST-2026-041',
-    category: 'Medical Assistance',
-    resident: 'Maria Clara Santos',
-    purok: 'Purok 3',
-    amount: 5500,
-    purpose: 'Laboratory tests and prescribed medicine',
-    date: 'Dec 3, 2026',
-    status: 'Pending',
-    documents: [
-      { name: 'Valid ID', received: true },
-      { name: 'Barangay Indigency', received: true },
-      { name: 'Medical Abstract / Receipt', received: false },
-    ],
-  },
-  {
-    id: 'AST-2026-040',
-    category: 'Financial Aid',
-    resident: 'Maria Clara Santos',
-    purok: 'Purok 3',
-    amount: 2500,
-    purpose: 'Medicine and transport for a follow-up checkup',
-    date: 'Nov 28, 2026',
-    status: 'Approved',
-    documents: [
-      { name: 'Valid ID', received: true },
-      { name: 'Barangay Indigency', received: true },
-      { name: 'Completed Request Form', received: true },
-    ],
-  },
-  {
-    id: 'AST-2026-039',
-    category: 'Medical Assistance',
-    resident: 'Liza Mae Santos',
-    purok: 'Purok 1',
-    amount: 8000,
-    purpose: 'Emergency consultation and prescribed care',
-    date: 'Nov 27, 2026',
-    status: 'Pending',
-    documents: [
-      { name: 'Valid ID', received: true },
-      { name: 'Barangay Indigency', received: false },
-      { name: 'Medical Abstract / Receipt', received: true },
-    ],
-  },
-  {
-    id: 'AST-2026-038',
-    category: 'Burial Assistance',
-    resident: 'Roberto Dela Cruz',
-    purok: 'Purok 4',
-    amount: 12000,
-    purpose: 'Burial and funeral service expenses',
-    date: 'Nov 25, 2026',
-    status: 'Released',
-    documents: [
-      { name: 'Valid ID', received: true },
-      { name: 'Barangay Indigency', received: true },
-      { name: 'Death Certificate / Funeral Receipt', received: true },
-    ],
-  },
-  {
-    id: 'AST-2026-037',
-    category: 'Certificate of Indigency',
-    resident: 'Teresa Bautista',
-    purok: 'Purok 6',
-    amount: 0,
-    purpose: 'Hospital support documentation',
-    date: 'Nov 24, 2026',
-    status: 'Verified',
-    documents: [
-      { name: 'Valid ID', received: true },
-      { name: 'Completed Request Form', received: true },
-    ],
-  },
-  {
-    id: 'AST-2026-036',
-    category: 'Financial Aid',
-    resident: 'Ernesto Villanueva',
-    purok: 'Purok 7',
-    amount: 4000,
-    purpose: 'Temporary utility and household support',
-    date: 'Nov 21, 2026',
-    status: 'Declined',
-    documents: [
-      { name: 'Valid ID', received: true },
-      { name: 'Barangay Indigency', received: false },
-      { name: 'Completed Request Form', received: true },
-    ],
-  },
-];
 
 function createInitialRequestForm(residentName = '', purok = '') {
   return {
@@ -230,7 +139,7 @@ function getAvailableActions(status) {
 export default function CommunityAssistance() {
   const { lang, t } = useLanguage();
   const { role, currentUser } = useRole();
-  const [requests, setRequests] = useState(initialRequests);
+  const { assistanceRequests: requests, addAssistanceRequest, updateAssistanceStatus } = useData();
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -320,11 +229,7 @@ export default function CommunityAssistance() {
         ];
 
   function updateStatus(requestId, status) {
-    setRequests((currentRequests) =>
-      currentRequests.map((request) =>
-        request.id === requestId ? { ...request, status } : request,
-      ),
-    );
+    updateAssistanceStatus(requestId, status);
   }
 
   useEffect(() => {
@@ -470,9 +375,10 @@ export default function CommunityAssistance() {
       date,
       status: 'Pending',
       documents: requestForm.documents.map((name) => ({ name, received: true })),
+      createdAt: new Date().toISOString(),
     };
 
-    setRequests((currentRequests) => [newRequest, ...currentRequests]);
+    addAssistanceRequest(newRequest);
     setCategoryFilter('All');
     setStatusFilter('All');
     setSearch('');

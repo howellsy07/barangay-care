@@ -1,6 +1,8 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useRole } from '../context/RoleContext';
+import { useData } from '../context/DataContext';
+import { initialResidents } from '../context/demoData';
 
 const purokFilters = ['All', ...Array.from({ length: 7 }, (_, index) => `Purok ${index + 1}`)];
 
@@ -34,169 +36,6 @@ const statusStyles = {
   'Pending Verification': 'bg-amber-50 text-amber-800 ring-amber-200',
   'Not Applicable': 'bg-slate-100 text-slate-600 ring-slate-200',
 };
-
-const initialResidents = [
-  {
-    id: 'RES-2026-104',
-    name: 'Maria Clara Santos',
-    age: 29,
-    sex: 'Female',
-    purok: 'Purok 3',
-    householdNumber: 'HH-03-104',
-    contact: '09171230001',
-    sectors: [],
-    residencyStatus: 'Verified',
-    address: '22 Sampaguita Street, Purok 3',
-    householdHead: 'Maria Clara Santos',
-    householdMembers: 3,
-    emergencyContactName: 'Jose Santos',
-    emergencyContactNumber: '09171230002',
-    voterStatus: 'Verified',
-    indigencyStatus: 'Not Applicable',
-    assistanceCount: 2,
-    blotterCount: 1,
-  },
-  {
-    id: 'RES-2026-103',
-    name: 'Rogelio M. Cruz',
-    age: 68,
-    sex: 'Male',
-    purok: 'Purok 1',
-    householdNumber: 'HH-01-028',
-    contact: '09171230003',
-    sectors: ['Senior Citizen'],
-    residencyStatus: 'Verified',
-    address: '14 Maharlika Road, Purok 1',
-    householdHead: 'Rogelio M. Cruz',
-    householdMembers: 2,
-    emergencyContactName: 'Elena Cruz',
-    emergencyContactNumber: '09171230004',
-    voterStatus: 'Verified',
-    indigencyStatus: 'Verified',
-    assistanceCount: 1,
-    blotterCount: 0,
-  },
-  {
-    id: 'RES-2026-102',
-    name: 'Ana Marie Bautista',
-    age: 38,
-    sex: 'Female',
-    purok: 'Purok 7',
-    householdNumber: 'HH-07-116',
-    contact: '09171230005',
-    sectors: ['Solo Parent'],
-    residencyStatus: 'Verified',
-    address: '8 Ilaya Street, Purok 7',
-    householdHead: 'Ana Marie Bautista',
-    householdMembers: 4,
-    emergencyContactName: 'Lourdes Bautista',
-    emergencyContactNumber: '09171230006',
-    voterStatus: 'Verified',
-    indigencyStatus: 'Pending Verification',
-    assistanceCount: 1,
-    blotterCount: 0,
-  },
-  {
-    id: 'RES-2026-101',
-    name: 'Daniel Panganiban',
-    age: 46,
-    sex: 'Male',
-    purok: 'Purok 4',
-    householdNumber: 'HH-04-069',
-    contact: '09171230007',
-    sectors: ['PWD'],
-    residencyStatus: 'Verified',
-    address: '31 Acacia Road, Purok 4',
-    householdHead: 'Daniel Panganiban',
-    householdMembers: 2,
-    emergencyContactName: 'Mila Panganiban',
-    emergencyContactNumber: '09171230008',
-    voterStatus: 'Pending Verification',
-    indigencyStatus: 'Not Applicable',
-    assistanceCount: 0,
-    blotterCount: 1,
-  },
-  {
-    id: 'RES-2026-100',
-    name: 'Teresa Villanueva',
-    age: 54,
-    sex: 'Female',
-    purok: 'Purok 6',
-    householdNumber: 'HH-06-087',
-    contact: '09171230009',
-    sectors: ['4Ps / Indigent'],
-    residencyStatus: 'Pending Verification',
-    address: '5 Rizal Avenue, Purok 6',
-    householdHead: 'Teresa Villanueva',
-    householdMembers: 5,
-    emergencyContactName: 'Ernesto Villanueva',
-    emergencyContactNumber: '09171230010',
-    voterStatus: 'Pending Verification',
-    indigencyStatus: 'Pending Verification',
-    assistanceCount: 2,
-    blotterCount: 0,
-  },
-  {
-    id: 'RES-2026-099',
-    name: 'Liza Mae Ramos',
-    age: 22,
-    sex: 'Female',
-    purok: 'Purok 2',
-    householdNumber: 'HH-02-053',
-    contact: '09171230011',
-    sectors: [],
-    residencyStatus: 'Pending Verification',
-    address: '19 Sampaguita Lane, Purok 2',
-    householdHead: 'Gloria Ramos',
-    householdMembers: 4,
-    emergencyContactName: 'Gloria Ramos',
-    emergencyContactNumber: '09171230012',
-    voterStatus: 'Pending Verification',
-    indigencyStatus: 'Not Applicable',
-    assistanceCount: 0,
-    blotterCount: 0,
-  },
-  {
-    id: 'RES-2026-098',
-    name: 'Emmanuel de los Santos',
-    age: 35,
-    sex: 'Male',
-    purok: 'Purok 5',
-    householdNumber: 'HH-05-092',
-    contact: '09171230013',
-    sectors: ['PWD'],
-    residencyStatus: 'Verified',
-    address: '7 Maharlika Street, Purok 5',
-    householdHead: 'Emmanuel de los Santos',
-    householdMembers: 3,
-    emergencyContactName: 'Rosa de los Santos',
-    emergencyContactNumber: '09171230014',
-    voterStatus: 'Verified',
-    indigencyStatus: 'Pending Verification',
-    assistanceCount: 1,
-    blotterCount: 0,
-  },
-  {
-    id: 'RES-2026-097',
-    name: 'Nena Garcia',
-    age: 72,
-    sex: 'Female',
-    purok: 'Purok 1',
-    householdNumber: 'HH-01-027',
-    contact: '09171230015',
-    sectors: ['Senior Citizen', '4Ps / Indigent'],
-    residencyStatus: 'Verified',
-    address: '3 Acacia Road, Purok 1',
-    householdHead: 'Nena Garcia',
-    householdMembers: 2,
-    emergencyContactName: 'Ramon Garcia',
-    emergencyContactNumber: '09171230016',
-    voterStatus: 'Verified',
-    indigencyStatus: 'Verified',
-    assistanceCount: 2,
-    blotterCount: 0,
-  },
-];
 
 function createInitialForm() {
   return {
@@ -271,7 +110,7 @@ function VerificationBadge({ status, t }) {
 export default function ResidentDirectory() {
   const { t } = useLanguage();
   const { role } = useRole();
-  const [residents, setResidents] = useState(initialResidents);
+  const { residents, addResident } = useData();
   const [search, setSearch] = useState('');
   const [purokFilter, setPurokFilter] = useState('All');
   const [sectorFilter, setSectorFilter] = useState('All');
@@ -479,7 +318,7 @@ export default function ResidentDirectory() {
       isNew: true,
     };
 
-    setResidents((currentResidents) => [resident, ...currentResidents]);
+    addResident(resident);
     setPurokFilter('All');
     setSectorFilter('All');
     setSearch('');

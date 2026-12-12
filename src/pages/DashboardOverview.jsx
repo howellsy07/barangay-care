@@ -1,89 +1,6 @@
-import { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useRole } from '../context/RoleContext';
-
-const metrics = [
-  {
-    labelKey: 'dashboard.pendingAssistance',
-    value: '14',
-    detailKey: 'dashboard.assistanceDetail',
-    icon: 'assistance',
-    tone: 'teal',
-  },
-  {
-    labelKey: 'dashboard.openBlotter',
-    value: '6',
-    detailKey: 'dashboard.blotterDetail',
-    detailValues: { count: 2 },
-    icon: 'incident',
-    tone: 'amber',
-  },
-  {
-    labelKey: 'dashboard.activeProtection',
-    value: '4',
-    detailKey: 'dashboard.protectionDetail',
-    icon: 'protection',
-    tone: 'violet',
-  },
-  {
-    labelKey: 'dashboard.registeredResidents',
-    value: '3,420',
-    detailKey: 'dashboard.residentDetail',
-    icon: 'residents',
-    tone: 'blue',
-  },
-];
-
-const activities = [
-  {
-    reference: 'BC-2026-0418',
-    categoryKey: 'category.assistance',
-    resident: 'Maria Clara Santos',
-    purok: 'Purok 3',
-    status: 'Pending',
-    date: 'Dec 2, 2026',
-  },
-  {
-    reference: 'IR-2026-0182',
-    categoryKey: 'category.incident',
-    resident: 'Joel Dela Cruz',
-    purok: 'Purok 4',
-    status: 'Under Mediation',
-    date: 'Dec 2, 2026',
-  },
-  {
-    reference: 'PR-2026-0037',
-    categoryKey: 'category.protection',
-    resident: 'Ana Marie Reyes',
-    purok: 'Purok 1',
-    status: 'Confidential',
-    date: 'Dec 1, 2026',
-  },
-  {
-    reference: 'BC-2026-0416',
-    categoryKey: 'category.assistance',
-    resident: 'Rogelio Mendoza',
-    purok: 'Purok 6',
-    status: 'Resolved',
-    date: 'Dec 1, 2026',
-  },
-  {
-    reference: 'IR-2026-0180',
-    categoryKey: 'category.incident',
-    resident: 'Maricel Bautista',
-    purok: 'Purok 3',
-    status: 'Pending',
-    date: 'Nov 30, 2026',
-  },
-  {
-    reference: 'PR-2026-0035',
-    categoryKey: 'category.protection',
-    resident: 'Eduardo Villanueva',
-    purok: 'Purok 5',
-    status: 'Confidential',
-    date: 'Nov 29, 2026',
-  },
-];
+import { useData } from '../context/DataContext';
 
 const followUps = [
   {
@@ -107,9 +24,9 @@ const followUps = [
 ];
 
 const quickActions = [
-  { labelKey: 'dashboard.logIncident', icon: 'incident' },
-  { labelKey: 'dashboard.newAssistance', icon: 'assistance' },
-  { labelKey: 'dashboard.protectionReferral', icon: 'protection' },
+  { labelKey: 'dashboard.logIncident', icon: 'incident', page: 'incidents' },
+  { labelKey: 'dashboard.newAssistance', icon: 'assistance', page: 'assistance' },
+  { labelKey: 'dashboard.protectionReferral', icon: 'protection', page: 'protection' },
 ];
 
 const toneStyles = {
@@ -121,6 +38,11 @@ const toneStyles = {
 
 const statusStyles = {
   Pending: 'bg-amber-50 text-amber-700 ring-amber-200',
+  Verified: 'bg-blue-50 text-blue-700 ring-blue-200',
+  Approved: 'bg-teal-50 text-teal-700 ring-teal-200',
+  Released: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+  Declined: 'bg-rose-50 text-rose-700 ring-rose-200',
+  Logged: 'bg-slate-100 text-slate-700 ring-slate-200',
   'Under Mediation': 'bg-blue-50 text-blue-700 ring-blue-200',
   Confidential: 'bg-violet-50 text-violet-700 ring-violet-200',
   Resolved: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
@@ -128,10 +50,33 @@ const statusStyles = {
 
 const statusTranslationKeys = {
   Pending: 'status.pending',
+  Verified: 'assistance.statusVerified',
+  Approved: 'assistance.statusApproved',
+  Released: 'assistance.statusReleased',
+  Declined: 'assistance.statusDeclined',
+  Logged: 'status.logged',
   'Under Mediation': 'status.underMediation',
   Confidential: 'status.confidential',
   Resolved: 'status.resolved',
 };
+
+function mapIncidentStatus(status) {
+  if (status === 'Logged') return 'Logged';
+  if (status === 'Lupon Mediation' || status === 'Pangkat Conciliation') {
+    return 'Under Mediation';
+  }
+  return 'Resolved';
+}
+
+function formatActivityDate(value, lang) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat(lang === 'tl' ? 'fil-PH' : 'en-PH', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(date);
+}
 
 function Icon({ name, className = 'h-5 w-5' }) {
   const paths = {
@@ -199,28 +144,106 @@ function StatusBadge({ status, t }) {
   );
 }
 
-export default function DashboardOverview() {
+export default function DashboardOverview({ onNavigate }) {
   const { lang, t } = useLanguage();
   const { role, currentUser } = useRole();
-  const [notice, setNotice] = useState('');
-  const visibleActivities =
-    role === 'resident'
-      ? activities.filter((activity) => activity.resident === currentUser.name)
-      : activities;
+  const { incidents, assistanceRequests, protectionCases, residents } = useData();
+  const allActivities = [
+    ...assistanceRequests.map((request) => ({
+      reference: request.id,
+      categoryKey: 'category.assistance',
+      resident: request.resident,
+      purok: request.purok,
+      status: request.status,
+      dateValue: request.date,
+      sortValue: request.createdAt || request.date,
+    })),
+    ...incidents.map((incident) => ({
+      reference: incident.id,
+      categoryKey: 'category.incident',
+      resident: incident.complainant,
+      purok: incident.purok,
+      status: mapIncidentStatus(incident.status),
+      dateValue: incident.dateFiled,
+      sortValue: incident.createdAt || incident.dateFiled,
+    })),
+    ...protectionCases.map((caseRecord) => ({
+      reference: caseRecord.id,
+      categoryKey: 'category.protection',
+      resident:
+        role === 'staff' && caseRecord.isSensitive
+          ? caseRecord.maskedName
+          : caseRecord.clientName,
+      purok: caseRecord.purok,
+      status: 'Confidential',
+      dateValue: caseRecord.date,
+      sortValue: caseRecord.createdAt || caseRecord.date,
+    })),
+  ];
+  const matchingActivities = allActivities
+    .filter(
+      (activity) =>
+        role !== 'resident' ||
+        (activity.categoryKey !== 'category.protection' &&
+          activity.resident === currentUser.name),
+    )
+    .sort((first, second) => new Date(second.sortValue) - new Date(first.sortValue));
+  const visibleActivities = matchingActivities.slice(0, 6);
+  const openIncidents = incidents.filter(
+    (incident) => !['Settled', 'CFA Issued'].includes(incident.status),
+  );
+  const activeProtectionCases = protectionCases.filter(
+    (caseRecord) => caseRecord.status !== 'Closed',
+  );
   const residentMetrics = [
     {
       labelKey: 'role.mySubmittedReports',
-      value: String(visibleActivities.length),
+      value: String(matchingActivities.length),
       detailKey: 'role.myReportsDetail',
       icon: 'incident',
       tone: 'teal',
     },
     {
       labelKey: 'role.awaitingFollowUp',
-      value: String(visibleActivities.filter((activity) => activity.status === 'Pending').length),
+      value: String(matchingActivities.filter((activity) => activity.status === 'Pending').length),
       detailKey: 'role.awaitingFollowUpDetail',
       icon: 'assistance',
       tone: 'amber',
+    },
+  ];
+  const metrics = [
+    {
+      labelKey: 'dashboard.pendingAssistance',
+      value: assistanceRequests.filter((request) => request.status === 'Pending').length,
+      detailKey: 'dashboard.assistanceDetail',
+      icon: 'assistance',
+      tone: 'teal',
+    },
+    {
+      labelKey: 'dashboard.openBlotter',
+      value: openIncidents.length,
+      detailKey: 'dashboard.blotterDetail',
+      detailValues: {
+        count: incidents.filter((incident) =>
+          ['Lupon Mediation', 'Pangkat Conciliation'].includes(incident.status),
+        ).length,
+      },
+      icon: 'incident',
+      tone: 'amber',
+    },
+    {
+      labelKey: 'dashboard.activeProtection',
+      value: activeProtectionCases.length,
+      detailKey: 'dashboard.protectionDetail',
+      icon: 'protection',
+      tone: 'violet',
+    },
+    {
+      labelKey: 'dashboard.registeredResidents',
+      value: residents.length.toLocaleString(),
+      detailKey: 'dashboard.residentDetail',
+      icon: 'residents',
+      tone: 'blue',
     },
   ];
   const visibleMetrics = role === 'resident' ? residentMetrics : metrics;
@@ -228,10 +251,6 @@ export default function DashboardOverview() {
     role === 'resident'
       ? quickActions.filter((action) => action.labelKey !== 'dashboard.protectionReferral')
       : quickActions;
-
-  function handleQuickAction(actionKey) {
-    setNotice(actionKey);
-  }
 
   return (
     <section className="mx-auto max-w-[1440px] space-y-6">
@@ -287,7 +306,7 @@ export default function DashboardOverview() {
             <button
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-navy-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-navy-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
               key={action.labelKey}
-              onClick={() => handleQuickAction(action.labelKey)}
+              onClick={() => onNavigate(action.page)}
               type="button"
             >
               <Icon name={action.icon} className="h-[18px] w-[18px]" />
@@ -295,23 +314,6 @@ export default function DashboardOverview() {
             </button>
           ))}
         </div>
-        {notice && (
-          <div
-            aria-live="polite"
-            className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-800"
-            role="status"
-          >
-            <span>{t('dashboard.actionNotice', { action: t(notice) })}</span>
-            <button
-              aria-label={t('common.dismiss')}
-              className="shrink-0 rounded px-2 py-1 font-medium hover:bg-teal-100"
-              onClick={() => setNotice('')}
-              type="button"
-            >
-              {t('common.dismiss')}
-            </button>
-          </div>
-        )}
       </section>
 
       <div
@@ -384,15 +386,22 @@ export default function DashboardOverview() {
                       <StatusBadge status={activity.status} t={t} />
                     </td>
                     <td className="whitespace-nowrap px-4 py-3.5 pr-5 text-xs text-slate-500">
-                      {activity.date}
+                      {formatActivityDate(activity.dateValue, lang)}
                     </td>
                   </tr>
                 ))}
+                {visibleActivities.length === 0 && (
+                  <tr>
+                    <td className="px-5 py-8 text-center text-sm text-slate-500" colSpan={6}>
+                      {t('dashboard.noRecords')}
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
           <div className="border-t border-slate-100 px-5 py-3 text-xs text-slate-500">
-            {t('dashboard.sampleRecords')}
+            {t('dashboard.liveRecords')}
           </div>
         </section>
 

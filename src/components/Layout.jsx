@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { useData } from '../context/DataContext';
 import { demoProfiles, useRole } from '../context/RoleContext';
 
 const navigation = [
@@ -160,6 +161,7 @@ function SidebarContent({ activePage, navigationItems, onNavigate, collapsed, on
 export default function Layout({ children, activePage, onNavigate }) {
   const { lang, setLang, t } = useLanguage();
   const { role, setRole, currentUser, canAccess, logout } = useRole();
+  const { resetDemoData } = useData();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
@@ -334,6 +336,17 @@ export default function Layout({ children, activePage, onNavigate }) {
                     </button>
                   ))}
                   <div className="mt-2 border-t border-slate-100 pt-2">
+                    <button
+                      className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+                      onClick={() => {
+                        resetDemoData();
+                        setProfileMenuOpen(false);
+                      }}
+                      role="menuitem"
+                      type="button"
+                    >
+                      {t('data.resetDemo')}
+                    </button>
                     <button
                       className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-rose-700 transition hover:bg-rose-50"
                       onClick={() => {

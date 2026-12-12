@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useRole } from '../context/RoleContext';
+import { useData } from '../context/DataContext';
 
 const statuses = [
   'Logged',
@@ -49,99 +50,6 @@ function createInitialForm(complainant = '') {
     narrative: '',
   };
 }
-
-const initialCases = [
-  {
-    id: 'BLT-2026-014',
-    type: 'Property boundary dispute',
-    summary: 'Fence placement along a shared residential lot boundary.',
-    complainant: 'Ernesto de la Cruz',
-    respondent: 'Ramon Villanueva',
-    purok: 'Purok 1',
-    location: 'Maharlika Street',
-    dateFiled: 'Dec 2, 2026',
-    hearing: 'Dec 5, 2026 · 9:00 AM',
-    status: 'Lupon Mediation',
-    narrative:
-      'The complainant reports that a recently repaired fence may extend beyond the agreed property line. Both parties requested barangay assistance to review their survey documents and discuss a resolution.',
-    luponOfficer: 'Kagawad Lourdes Mendoza',
-  },
-  {
-    id: 'BLT-2026-013',
-    type: 'Noise disturbance',
-    summary: 'Repeated late-night noise reported by nearby residents.',
-    complainant: 'Gloria Ramos',
-    respondent: 'Mark Anthony Flores',
-    purok: 'Purok 3',
-    location: 'Sampaguita Lane',
-    dateFiled: 'Dec 1, 2026',
-    hearing: 'Dec 4, 2026 · 2:00 PM',
-    status: 'Logged',
-    narrative:
-      'The complainant requests assistance regarding loud music late at night. The desk recorded the concern and will invite both parties for an initial discussion.',
-    luponOfficer: 'Kagawad Renato Bautista',
-  },
-  {
-    id: 'BLT-2026-012',
-    type: 'Unpaid personal debt',
-    summary: 'Request for mediation regarding an outstanding personal loan.',
-    complainant: 'Marites Dizon',
-    respondent: 'Alvin Mercado',
-    purok: 'Purok 6',
-    location: 'Rizal Avenue',
-    dateFiled: 'Nov 29, 2026',
-    hearing: 'Dec 3, 2026 · 10:00 AM',
-    status: 'Pangkat Conciliation',
-    narrative:
-      'The parties were unable to reach an agreement during the initial Lupon conference. The matter was referred to the Pangkat for a further conciliation meeting.',
-    luponOfficer: 'Kagawad Estela Garcia',
-  },
-  {
-    id: 'BLT-2026-011',
-    type: 'Minor physical injury',
-    summary: 'Neighbor dispute resulting in a reported minor injury.',
-    complainant: 'Noel Santiago',
-    respondent: 'Dennis Bautista',
-    purok: 'Purok 2',
-    location: 'Near the community court',
-    dateFiled: 'Nov 27, 2026',
-    hearing: 'Dec 1, 2026 · 1:30 PM',
-    status: 'Settled',
-    narrative:
-      'Both parties attended the scheduled conference, acknowledged the incident, and agreed to avoid further confrontation. The settlement was documented by the desk.',
-    luponOfficer: 'Kagawad Lourdes Mendoza',
-  },
-  {
-    id: 'BLT-2026-010',
-    type: 'Malicious mischief',
-    summary: 'Damage to a garden gate reported after a neighborhood dispute.',
-    complainant: 'Carmela Reyes',
-    respondent: 'Rogelio Manalo',
-    purok: 'Purok 5',
-    location: 'Acacia Road',
-    dateFiled: 'Nov 25, 2026',
-    hearing: 'No agreement · Dec 1, 2026',
-    status: 'CFA Issued',
-    narrative:
-      'The parties attended barangay proceedings but did not reach an amicable settlement. A Certificate to File Action was issued after completion of the required conciliation process.',
-    luponOfficer: 'Kagawad Renato Bautista',
-  },
-  {
-    id: 'BLT-2026-009',
-    type: 'Noise disturbance',
-    summary: 'Repeated late-night noise reported by nearby residents.',
-    complainant: 'Maria Clara Santos',
-    respondent: 'Mark Anthony Flores',
-    purok: 'Purok 3',
-    location: 'Sampaguita Lane',
-    dateFiled: 'Nov 23, 2026',
-    hearing: 'Dec 6, 2026 · 3:00 PM',
-    status: 'Lupon Mediation',
-    narrative:
-      'The resident reports recurring late-night noise in the neighborhood and asks the barangay desk to help address the concern.',
-    luponOfficer: 'Kagawad Renato Bautista',
-  },
-];
 
 const statusStyles = {
   Logged: 'bg-slate-100 text-slate-700 ring-slate-200',
@@ -263,7 +171,7 @@ function StatusBadge({ status, t }) {
 export default function IncidentReporting() {
   const { lang, t } = useLanguage();
   const { role, currentUser } = useRole();
-  const [cases, setCases] = useState(initialCases);
+  const { incidents, addIncident, updateIncidentStatus } = useData();
   const [search, setSearch] = useState('');
   const [activeFilter, setActiveFilter] = useState('All');
   const [expandedCaseId, setExpandedCaseId] = useState(null);
@@ -277,9 +185,9 @@ export default function IncidentReporting() {
   const roleCases = useMemo(
     () =>
       role === 'resident'
-        ? cases.filter((incident) => incident.complainant === currentUser.name)
-        : cases,
-    [cases, currentUser.name, role],
+        ? incidents.filter((incident) => incident.complainant === currentUser.name)
+        : incidents,
+    [currentUser.name, incidents, role],
   );
 
   const counts = useMemo(
@@ -310,11 +218,7 @@ export default function IncidentReporting() {
   }, [activeFilter, roleCases, search]);
 
   function updateStatus(caseId, status) {
-    setCases((currentCases) =>
-      currentCases.map((incident) =>
-        incident.id === caseId ? { ...incident, status } : incident,
-      ),
-    );
+    updateIncidentStatus(caseId, status);
   }
 
   useEffect(() => {
@@ -397,7 +301,7 @@ export default function IncidentReporting() {
     setFormErrors(errors);
     if (Object.keys(errors).length > 0) return;
 
-    const maxSequence = cases.reduce((max, incident) => {
+    const maxSequence = incidents.reduce((max, incident) => {
       const match = incident.id.match(/^BLT-\d{4}-(\d+)$/);
       return match ? Math.max(max, Number(match[1])) : max;
     }, 0);
@@ -424,9 +328,10 @@ export default function IncidentReporting() {
       incidentDateTime: incidentForm.incidentDateTime,
       contact: incidentForm.contact.trim(),
       luponOfficer: incidentForm.officer,
+      createdAt: new Date().toISOString(),
     };
 
-    setCases((currentCases) => [newIncident, ...currentCases]);
+    addIncident(newIncident);
     setActiveFilter('All');
     setSearch('');
     setExpandedCaseId(null);
@@ -851,7 +756,7 @@ export default function IncidentReporting() {
               {t(role === 'resident' ? 'role.mySubmittedReports' : 'incident.blotterTitle')}
             </h2>
             <p className="mt-1 text-xs text-slate-500">
-            {t('incident.sampleCount', { shown: filteredCases.length, total: cases.length })}
+            {t('incident.sampleCount', { shown: filteredCases.length, total: incidents.length })}
             </p>
           </div>
         </div>

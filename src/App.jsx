@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Layout from './components/Layout';
+import { DataProvider } from './context/DataContext';
 import { LanguageProvider } from './context/LanguageContext';
 import { RoleProvider, useRole } from './context/RoleContext';
 import CommunityAssistance from './pages/CommunityAssistance';
@@ -32,7 +33,7 @@ function AppContent() {
       ) : pageToRender === 'assistance' ? (
         <CommunityAssistance />
       ) : (
-        <DashboardOverview />
+        <DashboardOverview onNavigate={setActivePage} />
       )}
     </Layout>
   );
@@ -40,10 +41,12 @@ function AppContent() {
 
 export default function App() {
   return (
-    <LanguageProvider>
-      <RoleProvider>
-        <AppContent />
-      </RoleProvider>
-    </LanguageProvider>
+    <DataProvider>
+      <LanguageProvider>
+        <RoleProvider>
+          <AppContent />
+        </RoleProvider>
+      </LanguageProvider>
+    </DataProvider>
   );
 }
