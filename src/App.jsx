@@ -1,34 +1,31 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Layout from './components/Layout';
 import { LanguageProvider } from './context/LanguageContext';
+import { RoleProvider, useRole } from './context/RoleContext';
 import DashboardOverview from './pages/DashboardOverview';
 import IncidentReporting from './pages/IncidentReporting';
 
 function AppContent() {
+  const { canAccess } = useRole();
   const [activePage, setActivePage] = useState('dashboard');
 
-  function handleNavigationClick(event) {
-    if (!(event.target instanceof Element)) return;
-
-    const button = event.target.closest('button[data-page]');
-    const page = button?.dataset.page;
-
-    if (page) setActivePage(page);
-  }
+  useEffect(() => {
+    if (!canAccess(activePage)) setActivePage('dashboard');
+  }, [activePage, canAccess]);
 
   return (
-    <div onClickCapture={handleNavigationClick}>
-      <Layout>
-        {activePage === 'incidents' ? <IncidentReporting /> : <DashboardOverview />}
-      </Layout>
-    </div>
+    <Layout activePage={activePage} onNavigate={setActivePage}>
+      {activePage === 'incidents' ? <IncidentReporting /> : <DashboardOverview />}
+    </Layout>
   );
 }
 
 export default function App() {
   return (
     <LanguageProvider>
-      <AppContent />
+      <RoleProvider>
+        <AppContent />
+      </RoleProvider>
     </LanguageProvider>
   );
 }

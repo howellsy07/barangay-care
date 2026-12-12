@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { demoProfiles, useRole } from '../context/RoleContext';
 
 const navigation = [
   { key: 'dashboard', labelKey: 'nav.dashboard', titleKey: 'title.dashboard', icon: 'dashboard' },
@@ -75,7 +76,7 @@ function Icon({ name, className = 'h-5 w-5' }) {
   );
 }
 
-function SidebarContent({ activePage, onNavigate, collapsed, onCollapse, t }) {
+function SidebarContent({ activePage, navigationItems, onNavigate, collapsed, onCollapse, t }) {
   return (
     <>
       <div className={`flex h-[72px] items-center ${collapsed ? 'justify-center px-3' : 'gap-3 px-5'}`}>
@@ -111,7 +112,7 @@ function SidebarContent({ activePage, onNavigate, collapsed, onCollapse, t }) {
           </p>
         )}
         <nav aria-label={t('nav.mainNavigation')} className="space-y-1">
-          {navigation.map(({ key, labelKey, icon }) => {
+          {navigationItems.map(({ key, labelKey, icon }) => {
             const label = t(labelKey);
             const active = activePage === key;
             return (
@@ -156,15 +157,26 @@ function SidebarContent({ activePage, onNavigate, collapsed, onCollapse, t }) {
   );
 }
 
-export default function Layout({ children }) {
+export default function Layout({ children, activePage, onNavigate }) {
   const { lang, setLang, t } = useLanguage();
-  const [activePage, setActivePage] = useState(navigation[0].key);
+  const { role, setRole, currentUser, canAccess } = useRole();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const navigationItems = navigation
+    .filter(({ key }) => canAccess(key))
+    .map((item) =>
+      role === 'resident' && item.key === 'dashboard'
+        ? { ...item, labelKey: 'role.myPortal', titleKey: 'role.myPortal' }
+        : item,
+    );
+  const activeTitle =
+    role === 'resident' && activePage === 'dashboard'
+      ? t('role.myPortal')
+      : t(navigation.find((item) => item.key === activePage)?.titleKey || 'title.dashboard');
 
   function navigateTo(page) {
-    setActivePage(page);
+    onNavigate(page);
     setMobileDrawerOpen(false);
   }
 
@@ -177,6 +189,7 @@ export default function Layout({ children }) {
       >
         <SidebarContent
           activePage={activePage}
+          navigationItems={navigationItems}
           collapsed={sidebarCollapsed}
           onCollapse={setSidebarCollapsed}
           onNavigate={navigateTo}
@@ -203,6 +216,7 @@ export default function Layout({ children }) {
             </button>
             <SidebarContent
               activePage={activePage}
+              navigationItems={navigationItems}
               onNavigate={navigateTo}
               collapsed={false}
               t={t}
@@ -224,16 +238,16 @@ export default function Layout({ children }) {
             </button>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-slate-900 sm:text-base">
-                {t(navigation.find((item) => item.key === activePage)?.titleKey || 'title.dashboard')}
+                {activeTitle}
               </p>
               <p className="hidden text-xs text-slate-500 sm:block">{t('nav.communityPortal')}</p>
             </div>
           </div>
 
           <div className="flex items-center gap-3 sm:gap-5">
-            <span className="hidden items-center gap-2 rounded-full border border-teal-100 bg-teal-50 px-3 py-1.5 text-xs font-medium text-teal-800 sm:inline-flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-teal-500" />
-              {t('nav.role')}
+            <span className={`hidden items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium sm:inline-flex ${currentUser.badgeClass}`}>
+              <span className={`h-1.5 w-1.5 rounded-full ${currentUser.dotClass}`} />
+              {t(currentUser.roleLabelKey)}
             </span>
             <div
               aria-label={t('language.label')}
@@ -277,8 +291,8 @@ export default function Layout({ children }) {
                   <Icon name="user" className="h-[18px] w-[18px]" />
                 </span>
                 <span className="hidden sm:block">
-                  <span className="block text-xs font-semibold text-slate-800">{t('nav.deskOfficer')}</span>
-                  <span className="block text-[11px] text-slate-500">{t('nav.staff')}</span>
+                  <span className="block text-xs font-semibold text-slate-800">{currentUser.name}</span>
+                  <span className="block text-[11px] text-slate-500">{t(currentUser.roleLabelKey)}</span>
                 </span>
                 <Icon name="chevron" className="hidden h-3.5 w-3.5 rotate-90 text-slate-400 sm:block" />
               </button>
@@ -288,25 +302,37 @@ export default function Layout({ children }) {
                   role="menu"
                 >
                   <div className="border-b border-slate-100 px-3 py-2">
-                    <p className="text-sm font-semibold text-slate-800">{t('nav.deskOfficer')}</p>
-                    <p className="text-xs text-slate-500">{t('nav.staff')}</p>
+                    <p className="text-sm font-semibold text-slate-800">{t('role.switchAccount')}</p>
+                    <p className="text-xs text-slate-500">{t('role.chooseAccount')}</p>
                   </div>
-                  <button
-                    className="mt-1 w-full rounded-lg px-3 py-2 text-left text-sm text-slate-600 hover:bg-slate-50"
-                    onClick={() => setProfileMenuOpen(false)}
-                    role="menuitem"
-                    type="button"
-                  >
-                    {t('nav.profileSettings')}
-                  </button>
-                  <button
-                    className="w-full rounded-lg px-3 py-2 text-left text-sm text-slate-600 hover:bg-slate-50"
-                    onClick={() => setProfileMenuOpen(false)}
-                    role="menuitem"
-                    type="button"
-                  >
-                    {t('nav.signOut')}
-                  </button>
+                  {Object.entries(demoProfiles).map(([accountRole, user]) => (
+                    <button
+                      aria-checked={role === accountRole}
+                      className={`mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition ${
+                        role === accountRole ? 'bg-slate-50' : 'hover:bg-slate-50'
+                      }`}
+                      key={accountRole}
+                      onClick={() => {
+                        setRole(accountRole);
+                        setProfileMenuOpen(false);
+                      }}
+                      role="menuitemradio"
+                      type="button"
+                    >
+                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${user.badgeClass}`}>
+                        {user.name.charAt(0)}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-medium text-slate-800">
+                          {t(`role.${accountRole}`)}
+                        </span>
+                        <span className="block truncate text-xs text-slate-500">{user.name}</span>
+                      </span>
+                      {role === accountRole && (
+                        <span aria-hidden="true" className={`h-2 w-2 rounded-full ${user.dotClass}`} />
+                      )}
+                    </button>
+                  ))}
                 </div>
               )}
             </div>

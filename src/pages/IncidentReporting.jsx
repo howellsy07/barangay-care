@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { useRole } from '../context/RoleContext';
 
 const statuses = [
   'Logged',
@@ -35,10 +36,10 @@ function getLocalDateTime() {
   return localDate.toISOString().slice(0, 16);
 }
 
-function createInitialForm() {
+function createInitialForm(complainant = '') {
   return {
     category: '',
-    complainant: '',
+    complainant,
     contact: '',
     respondent: '',
     purok: '',
@@ -127,18 +128,18 @@ const initialCases = [
   },
   {
     id: 'BLT-2026-009',
-    type: 'Obstruction of shared access',
-    summary: 'Concern about items restricting access to a shared pathway.',
-    complainant: 'Rogelio Mendoza',
-    respondent: 'Teresa Navarro',
-    purok: 'Purok 4',
-    location: 'Ilaya Street',
+    type: 'Noise disturbance',
+    summary: 'Repeated late-night noise reported by nearby residents.',
+    complainant: 'Maria Clara Santos',
+    respondent: 'Mark Anthony Flores',
+    purok: 'Purok 3',
+    location: 'Sampaguita Lane',
     dateFiled: 'Nov 23, 2026',
     hearing: 'Dec 6, 2026 · 3:00 PM',
     status: 'Lupon Mediation',
     narrative:
-      'The complainant reports that stored materials are restricting access along a shared pathway. The Lupon will review the location and hear both parties at the scheduled mediation.',
-    luponOfficer: 'Kagawad Estela Garcia',
+      'The resident reports recurring late-night noise in the neighborhood and asks the barangay desk to help address the concern.',
+    luponOfficer: 'Kagawad Renato Bautista',
   },
 ];
 
@@ -261,6 +262,7 @@ function StatusBadge({ status, t }) {
 
 export default function IncidentReporting() {
   const { lang, t } = useLanguage();
+  const { role, currentUser } = useRole();
   const [cases, setCases] = useState(initialCases);
   const [search, setSearch] = useState('');
   const [activeFilter, setActiveFilter] = useState('All');
@@ -272,20 +274,27 @@ export default function IncidentReporting() {
   const firstModalFieldRef = useRef(null);
   const incidentDialogRef = useRef(null);
   const incidentTriggerRef = useRef(null);
+  const roleCases = useMemo(
+    () =>
+      role === 'resident'
+        ? cases.filter((incident) => incident.complainant === currentUser.name)
+        : cases,
+    [cases, currentUser.name, role],
+  );
 
   const counts = useMemo(
     () => ({
-      total: cases.length,
-      lupon: cases.filter((incident) => incident.status === 'Lupon Mediation').length,
-      pangkat: cases.filter((incident) => incident.status === 'Pangkat Conciliation').length,
-      settled: cases.filter((incident) => ['Settled', 'CFA Issued'].includes(incident.status)).length,
+      total: roleCases.length,
+      lupon: roleCases.filter((incident) => incident.status === 'Lupon Mediation').length,
+      pangkat: roleCases.filter((incident) => incident.status === 'Pangkat Conciliation').length,
+      settled: roleCases.filter((incident) => ['Settled', 'CFA Issued'].includes(incident.status)).length,
     }),
-    [cases],
+    [roleCases],
   );
 
   const filteredCases = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return cases.filter((incident) => {
+    return roleCases.filter((incident) => {
       const matchesStatus = activeFilter === 'All' || incident.status === activeFilter;
       const matchesSearch =
         !query ||
@@ -298,7 +307,7 @@ export default function IncidentReporting() {
         ].some((value) => value.toLowerCase().includes(query));
       return matchesStatus && matchesSearch;
     });
-  }, [activeFilter, cases, search]);
+  }, [activeFilter, roleCases, search]);
 
   function updateStatus(caseId, status) {
     setCases((currentCases) =>
@@ -347,7 +356,7 @@ export default function IncidentReporting() {
   }, [isIncidentModalOpen]);
 
   function openIncidentModal() {
-    setIncidentForm(createInitialForm());
+    setIncidentForm(createInitialForm(role === 'resident' ? currentUser.name : ''));
     setFormErrors({});
     setIsIncidentModalOpen(true);
   }
@@ -431,9 +440,11 @@ export default function IncidentReporting() {
         <div>
           <p className="text-sm font-medium text-teal-700">{t('title.brandline')}</p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-            {t('title.incidents')}
+            {t(role === 'resident' ? 'role.mySubmittedReports' : 'title.incidents')}
           </h1>
-          <p className="mt-1 text-sm text-slate-500">{t('incident.pageIntro')}</p>
+          <p className="mt-1 text-sm text-slate-500">
+            {t(role === 'resident' ? 'role.myPortalIntro' : 'incident.pageIntro')}
+          </p>
         </div>
         <span className="text-xs font-medium text-slate-500">
           {t('incident.blotterYear', { year: new Date().getFullYear() })}
@@ -442,7 +453,12 @@ export default function IncidentReporting() {
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
-          { labelKey: 'incident.totalEntries', value: counts.total, icon: 'cases', tone: 'slate' },
+          {
+            labelKey: role === 'resident' ? 'role.mySubmittedReports' : 'incident.totalEntries',
+            value: counts.total,
+            icon: 'cases',
+            tone: 'slate',
+          },
           { labelKey: 'incident.forLupon', value: counts.lupon, icon: 'mediation', tone: 'blue' },
           {
             labelKey: 'incident.pangkatConciliation',
@@ -647,9 +663,15 @@ export default function IncidentReporting() {
                     }`}
                     minLength={3}
                     onChange={(event) => updateFormField('complainant', event.target.value)}
+                    readOnly={role === 'resident'}
                     required
                     value={incidentForm.complainant}
                   />
+                  {role === 'resident' && (
+                    <span className="mt-1 block text-xs font-normal text-slate-500">
+                      {t('role.reportAsAccount', { name: currentUser.name })}
+                    </span>
+                  )}
                   {formErrors.complainant && (
                     <span className="mt-1 block text-xs font-normal text-rose-700" id="complainant-error">
                       {t(formErrors.complainant)}
@@ -826,7 +848,7 @@ export default function IncidentReporting() {
         <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
           <div>
             <h2 id="blotter-heading" className="text-base font-semibold text-slate-900">
-            {t('incident.blotterTitle')}
+              {t(role === 'resident' ? 'role.mySubmittedReports' : 'incident.blotterTitle')}
             </h2>
             <p className="mt-1 text-xs text-slate-500">
             {t('incident.sampleCount', { shown: filteredCases.length, total: cases.length })}
@@ -955,20 +977,22 @@ export default function IncidentReporting() {
                                 </span>
                               </p>
                             </div>
-                            <label className="text-xs font-semibold text-slate-600">
-                              {t('incident.updateStatus')}
-                              <select
-                                className="mt-2 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
-                                onChange={(event) => updateStatus(incident.id, event.target.value)}
-                                value={incident.status}
-                              >
-                                {statuses.map((status) => (
-                                  <option key={status} value={status}>
-                                    {t(statusTranslationKeys[status])}
-                                  </option>
-                                ))}
-                              </select>
-                            </label>
+                            {role !== 'resident' && (
+                              <label className="text-xs font-semibold text-slate-600">
+                                {t('incident.updateStatus')}
+                                <select
+                                  className="mt-2 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                                  onChange={(event) => updateStatus(incident.id, event.target.value)}
+                                  value={incident.status}
+                                >
+                                  {statuses.map((status) => (
+                                    <option key={status} value={status}>
+                                      {t(statusTranslationKeys[status])}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                            )}
                           </div>
                         </td>
                       </tr>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { useRole } from '../context/RoleContext';
 
 const metrics = [
   {
@@ -37,8 +38,8 @@ const activities = [
   {
     reference: 'BC-2026-0418',
     categoryKey: 'category.assistance',
-    resident: 'Liza Mae Santos',
-    purok: 'Purok 2',
+    resident: 'Maria Clara Santos',
+    purok: 'Purok 3',
     status: 'Pending',
     date: 'Dec 2, 2026',
   },
@@ -200,7 +201,33 @@ function StatusBadge({ status, t }) {
 
 export default function DashboardOverview() {
   const { lang, t } = useLanguage();
+  const { role, currentUser } = useRole();
   const [notice, setNotice] = useState('');
+  const visibleActivities =
+    role === 'resident'
+      ? activities.filter((activity) => activity.resident === currentUser.name)
+      : activities;
+  const residentMetrics = [
+    {
+      labelKey: 'role.mySubmittedReports',
+      value: String(visibleActivities.length),
+      detailKey: 'role.myReportsDetail',
+      icon: 'incident',
+      tone: 'teal',
+    },
+    {
+      labelKey: 'role.awaitingFollowUp',
+      value: String(visibleActivities.filter((activity) => activity.status === 'Pending').length),
+      detailKey: 'role.awaitingFollowUpDetail',
+      icon: 'assistance',
+      tone: 'amber',
+    },
+  ];
+  const visibleMetrics = role === 'resident' ? residentMetrics : metrics;
+  const visibleQuickActions =
+    role === 'resident'
+      ? quickActions.filter((action) => action.labelKey !== 'dashboard.protectionReferral')
+      : quickActions;
 
   function handleQuickAction(actionKey) {
     setNotice(actionKey);
@@ -212,9 +239,11 @@ export default function DashboardOverview() {
         <div>
           <p className="text-sm font-medium text-teal-700">{t('title.brandline')}</p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-            {t('title.dashboard')}
+            {t(role === 'resident' ? 'role.myPortal' : 'title.dashboard')}
           </h1>
-          <p className="mt-1 text-sm text-slate-500">{t('dashboard.intro')}</p>
+          <p className="mt-1 text-sm text-slate-500">
+            {t(role === 'resident' ? 'role.myPortalIntro' : 'dashboard.intro')}
+          </p>
         </div>
         <p className="text-xs font-medium text-slate-500">
           {new Intl.DateTimeFormat(lang === 'tl' ? 'fil-PH' : 'en-PH', {
@@ -224,7 +253,7 @@ export default function DashboardOverview() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {metrics.map((metric) => (
+        {visibleMetrics.map((metric) => (
           <article
             className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
             key={metric.labelKey}
@@ -254,7 +283,7 @@ export default function DashboardOverview() {
           </h2>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
-          {quickActions.map((action) => (
+          {visibleQuickActions.map((action) => (
             <button
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-navy-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-navy-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
               key={action.labelKey}
@@ -285,7 +314,11 @@ export default function DashboardOverview() {
         )}
       </section>
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div
+        className={`grid items-start gap-6 ${
+          role === 'resident' ? '' : 'xl:grid-cols-[minmax(0,1fr)_320px]'
+        }`}
+      >
         <section
           aria-labelledby="recent-activity-heading"
           className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
@@ -293,12 +326,19 @@ export default function DashboardOverview() {
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
             <div>
               <h2 id="recent-activity-heading" className="text-base font-semibold text-slate-900">
-                {t('dashboard.recentActivity')}
+                {t(role === 'resident' ? 'role.mySubmittedReports' : 'dashboard.recentActivity')}
               </h2>
-              <p className="mt-1 text-xs text-slate-500">{t('dashboard.latestRecords')}</p>
+              <p className="mt-1 text-xs text-slate-500">
+                {t(role === 'resident' ? 'role.myReportsDetail' : 'dashboard.latestRecords')}
+              </p>
             </div>
             <span className="hidden rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 sm:inline-flex">
-              {t('dashboard.recordCount', { count: activities.length })}
+              {t(
+                lang === 'en' && visibleActivities.length === 1
+                  ? 'dashboard.recordCountSingle'
+                  : 'dashboard.recordCount',
+                { count: visibleActivities.length },
+              )}
             </span>
           </div>
           <div className="overflow-x-auto">
@@ -326,7 +366,7 @@ export default function DashboardOverview() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {activities.map((activity) => (
+                {visibleActivities.map((activity) => (
                   <tr className="transition hover:bg-slate-50/70" key={activity.reference}>
                     <td className="whitespace-nowrap px-4 py-3.5 pl-5 text-xs font-semibold text-navy-700">
                       {activity.reference}
@@ -356,10 +396,11 @@ export default function DashboardOverview() {
           </div>
         </section>
 
-        <aside
-          aria-labelledby="follow-ups-heading"
-          className="rounded-xl border border-slate-200 bg-white shadow-sm"
-        >
+        {role !== 'resident' && (
+          <aside
+            aria-labelledby="follow-ups-heading"
+            className="rounded-xl border border-slate-200 bg-white shadow-sm"
+          >
           <div className="border-b border-slate-100 px-5 py-4">
             <div className="flex items-center gap-2">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
@@ -395,7 +436,8 @@ export default function DashboardOverview() {
               {t('dashboard.privacyNote')}
             </p>
           </div>
-        </aside>
+          </aside>
+        )}
       </div>
     </section>
   );
