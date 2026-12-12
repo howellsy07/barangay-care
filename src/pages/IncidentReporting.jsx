@@ -4,6 +4,9 @@ import { useLanguage } from '../context/LanguageContext';
 import { useRole } from '../context/RoleContext';
 import { useData } from '../context/DataContext';
 import PageHeader, { CitizenServiceBanner } from '../components/PageHeader';
+import AuditTimeline from '../components/AuditTimeline';
+import EmptyState from '../components/EmptyState';
+import ReferenceStub from '../components/ReferenceStub';
 
 const statuses = [
   'Logged',
@@ -220,7 +223,7 @@ export default function IncidentReporting() {
   }, [activeFilter, roleCases, search]);
 
   function updateStatus(caseId, status) {
-    updateIncidentStatus(caseId, status);
+    updateIncidentStatus(caseId, status, { actor: currentUser.name, role });
   }
 
   useEffect(() => {
@@ -333,7 +336,7 @@ export default function IncidentReporting() {
       createdAt: new Date().toISOString(),
     };
 
-    addIncident(newIncident);
+    addIncident(newIncident, { actor: currentUser.name, role });
     setActiveFilter('All');
     setSearch('');
     setExpandedCaseId(null);
@@ -750,6 +753,14 @@ export default function IncidentReporting() {
             </p>
           </div>
         </div>
+        {filteredCases.length === 0 ? (
+          <EmptyState
+            onClear={() => {
+              setSearch('');
+              setActiveFilter('All');
+            }}
+          />
+        ) : (
         <div className="overflow-x-auto">
           <table className="bc-table min-w-[1050px]">
             <thead className="bg-slate-100">
@@ -889,22 +900,37 @@ export default function IncidentReporting() {
                               </label>
                             )}
                           </div>
+                          <AuditTimeline history={incident.history} />
+                          <div className="mt-4 flex justify-end">
+                            <button
+                              className="inline-flex min-h-10 items-center justify-center rounded-md border border-slate-400 bg-white px-3 py-2 text-sm font-semibold text-[#0F2942] transition hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
+                              onClick={() => window.print()}
+                              type="button"
+                            >
+                              {t('print.button')}
+                            </button>
+                          </div>
+                          <ReferenceStub
+                            referenceId={incident.id}
+                            residentName={incident.complainant}
+                            purok={incident.purok}
+                            status={t(statusTranslationKeys[incident.status])}
+                            timestamp={
+                              incident.history?.[incident.history.length - 1]?.timestamp ||
+                              incident.createdAt ||
+                              incident.dateFiled
+                            }
+                          />
                         </td>
                       </tr>
                     )}
                   </Fragment>
                 );
               })}
-              {filteredCases.length === 0 && (
-                <tr>
-                  <td className="px-5 py-12 text-center text-sm text-slate-700" colSpan={7}>
-                    {t('incident.noMatches')}
-                  </td>
-                </tr>
-              )}
             </tbody>
           </table>
         </div>
+        )}
         <div className="border-t border-slate-300 px-5 py-3 text-[11px] leading-5 text-slate-700">
           {t('incident.sampleNote')}
         </div>

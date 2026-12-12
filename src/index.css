@@ -51,3 +51,49 @@ button {
     @apply border-b-0;
   }
 }
+
+.print-reference-stub {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  html,
+  body,
+  #root {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .print-reference-stub,
+  .print-reference-stub * {
+    visibility: visible !important;
+  }
+
+  .print-reference-stub {
+    position: fixed !important;
+    inset: 0 auto auto 0 !important;
+    z-index: 9999 !important;
+    display: block !important;
+    width: 100% !important;
+    border: 1px solid #cbd5e1 !important;
+    padding: 12mm !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-family: Arial, sans-serif !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

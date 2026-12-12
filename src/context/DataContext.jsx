@@ -42,6 +42,36 @@ function readRecords(key, seedRecords) {
   return cloneRecords(seedRecords);
 }
 
+function toAuditTimestamp(value) {
+  const date = value ? new Date(value) : new Date();
+  return Number.isNaN(date.getTime()) ? new Date().toISOString() : date.toISOString();
+}
+
+function createHistoryEntry(status, actor, timestamp = new Date().toISOString()) {
+  return {
+    status: status || 'Updated',
+    actor: actor?.actor || actor?.name || 'BarangayCare System',
+    role: actor?.role || 'system',
+    timestamp,
+  };
+}
+
+function readAuditedRecords(key, seedRecords) {
+  return readRecords(key, seedRecords).map((record) => {
+    if (Array.isArray(record.history) && record.history.length > 0) return record;
+    return {
+      ...record,
+      history: [
+        createHistoryEntry(
+          record.status || 'Created',
+          { actor: 'BarangayCare System', role: 'system' },
+          toAuditTimestamp(record.createdAt || record.dateFiled || record.date),
+        ),
+      ],
+    };
+  });
+}
+
 function persistRecords(key, records) {
   try {
     window.localStorage.setItem(key, JSON.stringify(records));
@@ -50,17 +80,30 @@ function persistRecords(key, records) {
   }
 }
 
-function prependRecord(setRecords, record) {
-  setRecords((records) => [record, ...records]);
+function prependRecord(setRecords, record, actor) {
+  const historyEntry = createHistoryEntry(record.status || 'Created', actor);
+  setRecords((records) => [
+    {
+      ...record,
+      history: [...(Array.isArray(record.history) ? record.history : []), historyEntry],
+    },
+    ...records,
+  ]);
 }
 
-function patchRecord(setRecords, recordId, update) {
+function patchRecord(setRecords, recordId, update, actor) {
+  const historyEntry = createHistoryEntry('Updated', actor);
   setRecords((records) =>
     records.map((record) => {
       if (record.id !== recordId) return record;
+      const changes = typeof update === 'function' ? update(record) : update;
+      const updatedRecord = { ...record, ...changes };
       return {
-        ...record,
-        ...(typeof update === 'function' ? update(record) : update),
+        ...updatedRecord,
+        history: [
+          ...(Array.isArray(record.history) ? record.history : []),
+          { ...historyEntry, status: updatedRecord.status || 'Updated' },
+        ],
       };
     }),
   );
@@ -70,13 +113,13 @@ const DataContext = createContext(null);
 
 export function DataProvider({ children }) {
   const [incidents, setIncidents] = useState(() =>
-    readRecords(storageKeys.incidents, initialIncidents),
+    readAuditedRecords(storageKeys.incidents, initialIncidents),
   );
   const [assistanceRequests, setAssistanceRequests] = useState(() =>
-    readRecords(storageKeys.assistanceRequests, initialAssistanceRequests),
+    readAuditedRecords(storageKeys.assistanceRequests, initialAssistanceRequests),
   );
   const [protectionCases, setProtectionCases] = useState(() =>
-    readRecords(storageKeys.protectionCases, initialProtectionCases),
+    readAuditedRecords(storageKeys.protectionCases, initialProtectionCases),
   );
   const [residents, setResidents] = useState(() =>
     readRecords(storageKeys.residents, initialResidents),
@@ -94,25 +137,25 @@ export function DataProvider({ children }) {
   useEffect(() => persistRecords(storageKeys.residents, residents), [residents]);
 
   const addIncident = useCallback(
-    (incident) => prependRecord(setIncidents, incident),
+    (incident, actor) => prependRecord(setIncidents, incident, actor),
     [],
   );
-  const updateIncidentStatus = useCallback((incidentId, status) => {
-    patchRecord(setIncidents, incidentId, { status });
+  const updateIncidentStatus = useCallback((incidentId, status, actor) => {
+    patchRecord(setIncidents, incidentId, { status }, actor);
   }, []);
   const addAssistanceRequest = useCallback(
-    (request) => prependRecord(setAssistanceRequests, request),
+    (request, actor) => prependRecord(setAssistanceRequests, request, actor),
     [],
   );
-  const updateAssistanceStatus = useCallback((requestId, status) => {
-    patchRecord(setAssistanceRequests, requestId, { status });
+  const updateAssistanceStatus = useCallback((requestId, status, actor) => {
+    patchRecord(setAssistanceRequests, requestId, { status }, actor);
   }, []);
   const addProtectionCase = useCallback(
-    (caseRecord) => prependRecord(setProtectionCases, caseRecord),
+    (caseRecord, actor) => prependRecord(setProtectionCases, caseRecord, actor),
     [],
   );
-  const updateProtectionCase = useCallback((caseId, update) => {
-    patchRecord(setProtectionCases, caseId, update);
+  const updateProtectionCase = useCallback((caseId, update, actor) => {
+    patchRecord(setProtectionCases, caseId, update, actor);
   }, []);
   const addResident = useCallback(
     (resident) => prependRecord(setResidents, resident),
@@ -130,9 +173,9 @@ export function DataProvider({ children }) {
       }
     }
 
-    setIncidents(cloneRecords(initialIncidents));
-    setAssistanceRequests(cloneRecords(initialAssistanceRequests));
-    setProtectionCases(cloneRecords(initialProtectionCases));
+    setIncidents(readAuditedRecords(storageKeys.incidents, initialIncidents));
+    setAssistanceRequests(readAuditedRecords(storageKeys.assistanceRequests, initialAssistanceRequests));
+    setProtectionCases(readAuditedRecords(storageKeys.protectionCases, initialProtectionCases));
     setResidents(cloneRecords(initialResidents));
   }, []);
 

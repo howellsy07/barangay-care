@@ -4,6 +4,9 @@ import { useLanguage } from '../context/LanguageContext';
 import { useRole } from '../context/RoleContext';
 import { useData } from '../context/DataContext';
 import PageHeader, { CitizenServiceBanner } from '../components/PageHeader';
+import AuditTimeline from '../components/AuditTimeline';
+import EmptyState from '../components/EmptyState';
+import ReferenceStub from '../components/ReferenceStub';
 
 const categories = [
   { value: 'All', labelKey: 'assistance.categoryAll' },
@@ -231,7 +234,7 @@ export default function CommunityAssistance() {
         ];
 
   function updateStatus(requestId, status) {
-    updateAssistanceStatus(requestId, status);
+    updateAssistanceStatus(requestId, status, { actor: currentUser.name, role });
   }
 
   useEffect(() => {
@@ -380,7 +383,7 @@ export default function CommunityAssistance() {
       createdAt: new Date().toISOString(),
     };
 
-    addAssistanceRequest(newRequest);
+    addAssistanceRequest(newRequest, { actor: currentUser.name, role });
     setCategoryFilter('All');
     setStatusFilter('All');
     setSearch('');
@@ -561,6 +564,15 @@ export default function CommunityAssistance() {
           </div>
         </div>
 
+        {visibleRequests.length === 0 ? (
+          <EmptyState
+            onClear={() => {
+              setSearch('');
+              setCategoryFilter('All');
+              setStatusFilter('All');
+            }}
+          />
+        ) : (
         <div className="overflow-x-auto">
           <table className="bc-table min-w-[1050px]">
             <thead className="bg-slate-100">
@@ -706,25 +718,37 @@ export default function CommunityAssistance() {
                               )}
                             </div>
                           </div>
+                          <AuditTimeline history={request.history} />
+                          <div className="mt-4 flex justify-end">
+                            <button
+                              className="inline-flex min-h-10 items-center justify-center rounded-md border border-slate-400 bg-white px-3 py-2 text-sm font-semibold text-[#0F2942] transition hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
+                              onClick={() => window.print()}
+                              type="button"
+                            >
+                              {t('print.button')}
+                            </button>
+                          </div>
+                          <ReferenceStub
+                            referenceId={request.id}
+                            residentName={request.resident}
+                            purok={request.purok}
+                            status={t(`assistance.status${request.status}`)}
+                            timestamp={
+                              request.history?.[request.history.length - 1]?.timestamp ||
+                              request.createdAt ||
+                              request.date
+                            }
+                          />
                         </td>
                       </tr>
                     )}
                   </Fragment>
                 );
               })}
-              {visibleRequests.length === 0 && (
-                <tr>
-                  <td
-                    className="px-5 py-12 text-center text-sm text-slate-700"
-                    colSpan={role === 'resident' ? 7 : 8}
-                  >
-                    {t('assistance.noResults')}
-                  </td>
-                </tr>
-              )}
             </tbody>
           </table>
         </div>
+        )}
 
         <div className="border-t border-slate-300 px-5 py-3 text-[11px] leading-5 text-slate-700">
           {t('assistance.demoNote')}

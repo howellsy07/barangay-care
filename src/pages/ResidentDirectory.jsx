@@ -5,6 +5,7 @@ import { useRole } from '../context/RoleContext';
 import { useData } from '../context/DataContext';
 import { initialResidents } from '../context/demoData';
 import PageHeader from '../components/PageHeader';
+import EmptyState from '../components/EmptyState';
 
 const purokFilters = ['All', ...Array.from({ length: 7 }, (_, index) => `Purok ${index + 1}`)];
 
@@ -461,6 +462,15 @@ export default function ResidentDirectory() {
               </p>
             </div>
           </div>
+          {visibleResidents.length === 0 ? (
+            <EmptyState
+              onClear={() => {
+                setSearch('');
+                setPurokFilter('All');
+                setSectorFilter('All');
+              }}
+            />
+          ) : (
           <div className="overflow-x-auto">
             <table className="bc-table min-w-[1050px]">
               <thead className="bg-slate-100">
@@ -548,16 +558,10 @@ export default function ResidentDirectory() {
                     </td>
                   </tr>
                 ))}
-                {visibleResidents.length === 0 && (
-                  <tr>
-                    <td className="px-5 py-12 text-center text-sm text-slate-700" colSpan={7}>
-                      {t('directory.noResidents')}
-                    </td>
-                  </tr>
-                )}
               </tbody>
             </table>
           </div>
+          )}
           <div className="border-t border-slate-300 px-5 py-3 text-[11px] leading-5 text-slate-700">
             {t('directory.sampleNote')}
           </div>

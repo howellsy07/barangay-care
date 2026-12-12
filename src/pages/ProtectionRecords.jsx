@@ -4,6 +4,8 @@ import { useLanguage } from '../context/LanguageContext';
 import { useRole } from '../context/RoleContext';
 import { useData } from '../context/DataContext';
 import PageHeader from '../components/PageHeader';
+import AuditTimeline from '../components/AuditTimeline';
+import EmptyState from '../components/EmptyState';
 
 const categories = [
   { value: 'All', labelKey: 'protection.filterAll' },
@@ -327,7 +329,10 @@ export default function ProtectionRecords() {
       notes: [],
     };
 
-    addProtectionCase({ ...newCase, createdAt: new Date().toISOString() });
+    addProtectionCase(
+      { ...newCase, createdAt: new Date().toISOString() },
+      { actor: currentUser.name, role },
+    );
     setCategoryFilter('All');
     setSearch('');
     setSuccessCaseId(id);
@@ -336,7 +341,11 @@ export default function ProtectionRecords() {
 
   function updateCaseStatus(caseId, status) {
     const date = getLocalDate();
-    updateProtectionCase(caseId, { status, date, createdAt: new Date().toISOString() });
+    updateProtectionCase(
+      caseId,
+      { status, date, createdAt: new Date().toISOString() },
+      { actor: currentUser.name, role },
+    );
   }
 
   function addConfidentialNote() {
@@ -347,7 +356,7 @@ export default function ProtectionRecords() {
       date,
       createdAt: new Date().toISOString(),
       notes: [...caseRecord.notes, { text: note, date }],
-    }));
+    }), { actor: currentUser.name, role });
     setNoteDraft('');
   }
 
@@ -489,6 +498,14 @@ export default function ProtectionRecords() {
               </p>
             </div>
           </div>
+          {visibleCases.length === 0 ? (
+            <EmptyState
+              onClear={() => {
+                setSearch('');
+                setCategoryFilter('All');
+              }}
+            />
+          ) : (
           <div className="overflow-x-auto">
             <table className="bc-table min-w-[980px]">
               <thead className="bg-slate-100">
@@ -557,16 +574,10 @@ export default function ProtectionRecords() {
                     </tr>
                   );
                 })}
-                {visibleCases.length === 0 && (
-                  <tr>
-                    <td className="px-5 py-12 text-center text-sm text-slate-700" colSpan={7}>
-                      {t('protection.noCases')}
-                    </td>
-                  </tr>
-                )}
               </tbody>
             </table>
           </div>
+          )}
           <div className="border-t border-slate-300 px-5 py-3 text-[11px] leading-5 text-slate-700">
             {t('protection.sampleNote')}
           </div>
@@ -752,6 +763,7 @@ export default function ProtectionRecords() {
                   </select>
                 </label>
               )}
+              <AuditTimeline history={selectedCase.history} />
             </div>
           </aside>
         </div>
