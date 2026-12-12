@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Layout from './components/Layout';
 import { LanguageProvider } from './context/LanguageContext';
 import { RoleProvider, useRole } from './context/RoleContext';
+import CommunityAssistance from './pages/CommunityAssistance';
 import DashboardOverview from './pages/DashboardOverview';
 import IncidentReporting from './pages/IncidentReporting';
 import LoginPage from './pages/LoginPage';
@@ -18,7 +19,13 @@ function AppContent() {
 
   return (
     <Layout activePage={activePage} onNavigate={setActivePage}>
-      {activePage === 'incidents' ? <IncidentReporting /> : <DashboardOverview />}
+      {activePage === 'incidents' ? (
+        <IncidentReporting />
+      ) : activePage === 'assistance' ? (
+        <CommunityAssistance />
+      ) : (
+        <DashboardOverview />
+      )}
     </Layout>
   );
 }
