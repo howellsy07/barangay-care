@@ -159,7 +159,7 @@ function SidebarContent({ activePage, navigationItems, onNavigate, collapsed, on
 
 export default function Layout({ children, activePage, onNavigate }) {
   const { lang, setLang, t } = useLanguage();
-  const { role, setRole, currentUser, canAccess } = useRole();
+  const { role, setRole, currentUser, canAccess, logout } = useRole();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
@@ -333,6 +333,19 @@ export default function Layout({ children, activePage, onNavigate }) {
                       )}
                     </button>
                   ))}
+                  <div className="mt-2 border-t border-slate-100 pt-2">
+                    <button
+                      className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-rose-700 transition hover:bg-rose-50"
+                      onClick={() => {
+                        logout();
+                        setProfileMenuOpen(false);
+                      }}
+                      role="menuitem"
+                      type="button"
+                    >
+                      {t('role.logout')}
+                    </button>
+                  </div>
                 </div>
               )}
             </div>

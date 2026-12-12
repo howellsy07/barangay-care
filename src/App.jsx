@@ -4,14 +4,17 @@ import { LanguageProvider } from './context/LanguageContext';
 import { RoleProvider, useRole } from './context/RoleContext';
 import DashboardOverview from './pages/DashboardOverview';
 import IncidentReporting from './pages/IncidentReporting';
+import LoginPage from './pages/LoginPage';
 
 function AppContent() {
-  const { canAccess } = useRole();
+  const { role, canAccess } = useRole();
   const [activePage, setActivePage] = useState('dashboard');
 
   useEffect(() => {
-    if (!canAccess(activePage)) setActivePage('dashboard');
-  }, [activePage, canAccess]);
+    if (!role || !canAccess(activePage)) setActivePage('dashboard');
+  }, [activePage, canAccess, role]);
+
+  if (!role) return <LoginPage />;
 
   return (
     <Layout activePage={activePage} onNavigate={setActivePage}>

@@ -32,18 +32,32 @@ const pageAccess = {
   residents: ['staff', 'protection'],
 };
 
+export const demoAccounts = {
+  'resident@barangaycare.ph': { password: 'resident123', role: 'resident' },
+  'desk@barangaycare.ph': { password: 'desk123', role: 'staff' },
+  'protection@barangaycare.ph': { password: 'protect123', role: 'protection' },
+};
+
 const RoleContext = createContext(null);
 
 export function RoleProvider({ children }) {
-  const [role, setRole] = useState('staff');
-  const currentUser = demoProfiles[role];
+  const [role, setRole] = useState(null);
+  const currentUser = role ? demoProfiles[role] : null;
+  const login = useCallback((email, password) => {
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    const account = demoAccounts[normalizedEmail];
+    if (!account || account.password !== password) return false;
+    setRole(account.role);
+    return true;
+  }, []);
+  const logout = useCallback(() => setRole(null), []);
   const canAccess = useCallback(
-    (page) => pageAccess[page]?.includes(role) ?? false,
+    (page) => Boolean(role && pageAccess[page]?.includes(role)),
     [role],
   );
   const contextValue = useMemo(
-    () => ({ role, setRole, currentUser, canAccess }),
-    [role, currentUser, canAccess],
+    () => ({ role, setRole, currentUser, canAccess, login, logout }),
+    [role, currentUser, canAccess, login, logout],
   );
 
   return <RoleContext.Provider value={contextValue}>{children}</RoleContext.Provider>;
