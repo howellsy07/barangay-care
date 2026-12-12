@@ -1,7 +1,9 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { AlertTriangle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useRole } from '../context/RoleContext';
 import { useData } from '../context/DataContext';
+import PageHeader, { CitizenServiceBanner } from '../components/PageHeader';
 
 const statuses = [
   'Logged',
@@ -341,20 +343,22 @@ export default function IncidentReporting() {
 
   return (
     <section className="mx-auto max-w-[1440px] space-y-6">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-        <div>
-          <p className="text-sm font-medium text-teal-700">{t('title.brandline')}</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-            {t(role === 'resident' ? 'role.mySubmittedReports' : 'title.incidents')}
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            {t(role === 'resident' ? 'role.myPortalIntro' : 'incident.pageIntro')}
-          </p>
-        </div>
-        <span className="text-xs font-medium text-slate-500">
-          {t('incident.blotterYear', { year: new Date().getFullYear() })}
-        </span>
-      </div>
+      <PageHeader
+        actionLabel={t('incident.newButton')}
+        actionRef={incidentTriggerRef}
+        icon={AlertTriangle}
+        meta={t('incident.blotterYear', { year: new Date().getFullYear() })}
+        onAction={openIncidentModal}
+        subtitle={t(role === 'resident' ? 'role.myPortalIntro' : 'incident.pageIntro')}
+        title={t(role === 'resident' ? 'role.mySubmittedReports' : 'title.incidents')}
+      />
+      {role === 'resident' && (
+        <CitizenServiceBanner
+          description={t('dashboard.serviceIncidentDescription')}
+          timeframe="dashboard.serviceIncidentTime"
+          title={t('dashboard.serviceIncident')}
+        />
+      )}
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
@@ -378,24 +382,19 @@ export default function IncidentReporting() {
             tone: 'teal',
           },
         ].map((counter) => {
-          const iconTone = {
-            slate: 'bg-slate-100 text-slate-700',
-            blue: 'bg-blue-50 text-blue-700',
-            violet: 'bg-violet-50 text-violet-700',
-            teal: 'bg-teal-50 text-teal-700',
-          }[counter.tone];
+          const iconTone = 'bg-[#0F2942] text-white';
           return (
             <article
-              className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-4 shadow-sm"
+              className="bc-card flex items-center justify-between gap-3 px-4 py-4"
               key={counter.labelKey}
             >
               <div>
-                <p className="text-xs font-medium text-slate-500">{t(counter.labelKey)}</p>
+                <p className="text-xs font-medium text-slate-700">{t(counter.labelKey)}</p>
                 <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
                   {counter.value}
                 </p>
               </div>
-              <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${iconTone}`}>
+              <span className={`flex h-10 w-10 items-center justify-center rounded-md ${iconTone}`}>
                 <Icon name={counter.icon} />
               </span>
             </article>
@@ -403,32 +402,23 @@ export default function IncidentReporting() {
         })}
       </div>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+      <section className="bc-card p-4 sm:p-5">
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-3 sm:flex-row">
             <label className="relative min-w-0 flex-1">
               <span className="sr-only">{t('incident.searchLabel')}</span>
               <Icon
                 name="search"
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600"
               />
               <input
-                className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                className="h-11 w-full rounded-md border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-800 placeholder:text-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder={t('incident.searchPlaceholder')}
                 type="search"
                 value={search}
               />
             </label>
-            <button
-              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-navy-700 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-navy-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
-              onClick={openIncidentModal}
-              ref={incidentTriggerRef}
-              type="button"
-            >
-              <Icon name="plus" className="h-[18px] w-[18px]" />
-              {t('incident.newButton')}
-            </button>
           </div>
 
           <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t('incident.filterLabel')}>
@@ -439,8 +429,8 @@ export default function IncidentReporting() {
                   aria-pressed={active}
                   className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-medium transition ${
                     active
-                      ? 'border-navy-700 bg-navy-700 text-white'
-                      : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+                      ? 'border-[#0F2942] bg-[#0F2942] text-white'
+                      : 'border-slate-300 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
                   }`}
                   key={filter}
                   onClick={() => setActiveFilter(filter)}
@@ -456,7 +446,7 @@ export default function IncidentReporting() {
         {successMessage && (
           <div
             aria-live="polite"
-            className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+            className="mt-4 flex items-center justify-between gap-3 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
             role="status"
           >
             <span>{t('incident.success', { id: successMessage })}</span>
@@ -484,24 +474,24 @@ export default function IncidentReporting() {
             aria-labelledby="incident-modal-title"
             aria-describedby="incident-modal-description"
             aria-modal="true"
-            className="max-h-[calc(100vh-1.5rem)] w-full max-w-3xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl sm:max-h-[calc(100vh-3rem)]"
+            className="max-h-[calc(100vh-1.5rem)] w-full max-w-3xl overflow-y-auto rounded-lg border border-slate-300 bg-white  sm:max-h-[calc(100vh-3rem)]"
             role="dialog"
           >
-            <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-100 bg-white px-5 py-4 sm:px-7">
+            <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-300 bg-white px-5 py-4 sm:px-7">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-teal-700">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#0F2942]">
                       {t('incident.modalEyebrow')}
                 </p>
-                <h2 id="incident-modal-title" className="mt-1 text-lg font-bold text-slate-900">
+                <h2 id="incident-modal-title" className="mt-1 text-lg font-bold text-[#0F2942]">
                       {t('incident.modalTitle')}
                 </h2>
-                <p className="mt-1 text-sm text-slate-500" id="incident-modal-description">
+                <p className="mt-1 text-sm text-slate-700" id="incident-modal-description">
                       {t('incident.modalIntro')}
                 </p>
               </div>
               <button
                     aria-label={t('incident.closeForm')}
-                className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="rounded-md p-2 text-slate-700 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                 onClick={() => setIsIncidentModalOpen(false)}
                 type="button"
               >
@@ -516,10 +506,10 @@ export default function IncidentReporting() {
                   <select
                     aria-describedby={formErrors.category ? 'incident-category-error' : undefined}
                     aria-invalid={Boolean(formErrors.category)}
-                    className={`mt-1.5 h-11 w-full rounded-lg border bg-white px-3 text-sm outline-none focus:ring-2 ${
+                    className={`mt-1.5 h-11 w-full rounded-md border bg-white px-3 text-sm outline-none focus:ring-2 ${
                       formErrors.category
                         ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                        : 'border-slate-300 text-slate-800 focus:border-teal-600 focus:ring-teal-100'
+                        : 'border-slate-300 text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]'
                     }`}
                     onChange={(event) => updateFormField('category', event.target.value)}
                     ref={firstModalFieldRef}
@@ -543,7 +533,7 @@ export default function IncidentReporting() {
                 <label className="text-sm font-medium text-slate-700">
                   {t('incident.officerLabel')}
                   <select
-                    className="mt-1.5 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                    className="mt-1.5 h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                     onChange={(event) => updateFormField('officer', event.target.value)}
                     value={incidentForm.officer}
                   >
@@ -561,10 +551,10 @@ export default function IncidentReporting() {
                     aria-describedby={formErrors.complainant ? 'complainant-error' : undefined}
                     aria-invalid={Boolean(formErrors.complainant)}
                     autoComplete="name"
-                    className={`mt-1.5 h-11 w-full rounded-lg border px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:ring-2 ${
+                    className={`mt-1.5 h-11 w-full rounded-md border px-3 text-sm text-slate-800 outline-none placeholder:text-slate-600 focus:ring-2 ${
                       formErrors.complainant
                         ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                        : 'border-slate-300 focus:border-teal-600 focus:ring-teal-100'
+                        : 'border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]'
                     }`}
                     minLength={3}
                     onChange={(event) => updateFormField('complainant', event.target.value)}
@@ -573,7 +563,7 @@ export default function IncidentReporting() {
                     value={incidentForm.complainant}
                   />
                   {role === 'resident' && (
-                    <span className="mt-1 block text-xs font-normal text-slate-500">
+                    <span className="mt-1 block text-xs font-normal text-slate-700">
                       {t('role.reportAsAccount', { name: currentUser.name })}
                     </span>
                   )}
@@ -590,10 +580,10 @@ export default function IncidentReporting() {
                     aria-describedby={formErrors.contact ? 'contact-error' : 'contact-hint'}
                     aria-invalid={Boolean(formErrors.contact)}
                     autoComplete="tel"
-                    className={`mt-1.5 h-11 w-full rounded-lg border px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:ring-2 ${
+                    className={`mt-1.5 h-11 w-full rounded-md border px-3 text-sm text-slate-800 outline-none placeholder:text-slate-600 focus:ring-2 ${
                       formErrors.contact
                         ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                        : 'border-slate-300 focus:border-teal-600 focus:ring-teal-100'
+                        : 'border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]'
                     }`}
                     inputMode="numeric"
                     maxLength={11}
@@ -609,7 +599,7 @@ export default function IncidentReporting() {
                       {t(formErrors.contact)}
                     </span>
                   ) : (
-                    <span className="mt-1 block text-xs font-normal text-slate-500" id="contact-hint">
+                    <span className="mt-1 block text-xs font-normal text-slate-700" id="contact-hint">
                       {t('incident.contactHint')}
                     </span>
                   )}
@@ -620,10 +610,10 @@ export default function IncidentReporting() {
                   <input
                     aria-describedby={formErrors.respondent ? 'respondent-error' : undefined}
                     aria-invalid={Boolean(formErrors.respondent)}
-                    className={`mt-1.5 h-11 w-full rounded-lg border px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:ring-2 ${
+                    className={`mt-1.5 h-11 w-full rounded-md border px-3 text-sm text-slate-800 outline-none placeholder:text-slate-600 focus:ring-2 ${
                       formErrors.respondent
                         ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                        : 'border-slate-300 focus:border-teal-600 focus:ring-teal-100'
+                        : 'border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]'
                     }`}
                     minLength={3}
                     onChange={(event) => updateFormField('respondent', event.target.value)}
@@ -642,10 +632,10 @@ export default function IncidentReporting() {
                   <select
                     aria-describedby={formErrors.purok ? 'purok-error' : undefined}
                     aria-invalid={Boolean(formErrors.purok)}
-                    className={`mt-1.5 h-11 w-full rounded-lg border bg-white px-3 text-sm outline-none focus:ring-2 ${
+                    className={`mt-1.5 h-11 w-full rounded-md border bg-white px-3 text-sm outline-none focus:ring-2 ${
                       formErrors.purok
                         ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                        : 'border-slate-300 text-slate-800 focus:border-teal-600 focus:ring-teal-100'
+                        : 'border-slate-300 text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]'
                     }`}
                     onChange={(event) => updateFormField('purok', event.target.value)}
                     required
@@ -668,7 +658,7 @@ export default function IncidentReporting() {
                 <label className="text-sm font-medium text-slate-700">
                   {t('incident.streetLabel')}
                   <input
-                    className="mt-1.5 h-11 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                    className="mt-1.5 h-11 w-full rounded-md border border-slate-300 px-3 text-sm text-slate-800 placeholder:text-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                     onChange={(event) => updateFormField('location', event.target.value)}
                     placeholder={t('incident.optional')}
                     value={incidentForm.location}
@@ -680,10 +670,10 @@ export default function IncidentReporting() {
                   <input
                     aria-describedby={formErrors.incidentDateTime ? 'incident-datetime-error' : undefined}
                     aria-invalid={Boolean(formErrors.incidentDateTime)}
-                    className={`mt-1.5 h-11 w-full rounded-lg border bg-white px-3 text-sm text-slate-800 outline-none focus:ring-2 ${
+                    className={`mt-1.5 h-11 w-full rounded-md border bg-white px-3 text-sm text-slate-800 outline-none focus:ring-2 ${
                       formErrors.incidentDateTime
                         ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                        : 'border-slate-300 focus:border-teal-600 focus:ring-teal-100'
+                        : 'border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]'
                     }`}
                     onChange={(event) => updateFormField('incidentDateTime', event.target.value)}
                     required
@@ -702,10 +692,10 @@ export default function IncidentReporting() {
                   <textarea
                     aria-describedby={formErrors.narrative ? 'narrative-error' : 'narrative-hint'}
                     aria-invalid={Boolean(formErrors.narrative)}
-                    className={`mt-1.5 min-h-28 w-full resize-y rounded-lg border px-3 py-2.5 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:ring-2 ${
+                    className={`mt-1.5 min-h-28 w-full resize-y rounded-md border px-3 py-2.5 text-sm text-slate-800 outline-none placeholder:text-slate-600 focus:ring-2 ${
                       formErrors.narrative
                         ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                        : 'border-slate-300 focus:border-teal-600 focus:ring-teal-100'
+                        : 'border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]'
                     }`}
                     onChange={(event) => updateFormField('narrative', event.target.value)}
                     minLength={15}
@@ -718,23 +708,23 @@ export default function IncidentReporting() {
                       {t(formErrors.narrative)}
                     </span>
                   ) : (
-                    <span className="mt-1 block text-xs font-normal text-slate-500" id="narrative-hint">
+                    <span className="mt-1 block text-xs font-normal text-slate-700" id="narrative-hint">
                       {t('incident.narrativeHint')}
                     </span>
                   )}
                 </label>
               </div>
 
-              <div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end">
+              <div className="flex flex-col-reverse gap-2 border-t border-slate-300 pt-4 sm:flex-row sm:justify-end">
                 <button
-                  className="h-11 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-300"
+                  className="h-11 rounded-md border border-slate-300 px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-300"
                   onClick={() => setIsIncidentModalOpen(false)}
                   type="button"
                 >
                   {t('incident.cancel')}
                 </button>
                 <button
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-navy-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-navy-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-[#0F2942] px-5 text-sm font-semibold text-white  transition hover:bg-[#173A59] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                   type="submit"
                 >
                   <Icon name="plus" className="h-4 w-4" />
@@ -748,21 +738,21 @@ export default function IncidentReporting() {
 
       <section
         aria-labelledby="blotter-heading"
-        className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+        className="bc-card overflow-hidden"
       >
-        <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-300 px-5 py-4">
           <div>
-            <h2 id="blotter-heading" className="text-base font-semibold text-slate-900">
+            <h2 id="blotter-heading" className="text-base font-semibold text-[#0F2942]">
               {t(role === 'resident' ? 'role.mySubmittedReports' : 'incident.blotterTitle')}
             </h2>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-slate-700">
             {t('incident.sampleCount', { shown: filteredCases.length, total: incidents.length })}
             </p>
           </div>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1050px] divide-y divide-slate-100 text-left">
-            <thead className="bg-slate-50/80">
+          <table className="bc-table min-w-[1050px]">
+            <thead className="bg-slate-100">
               <tr>
                 {[
                   'incident.id',
@@ -774,7 +764,7 @@ export default function IncidentReporting() {
                   'incident.details',
                 ].map((heading) => (
                   <th
-                    className="whitespace-nowrap px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-slate-500 first:pl-5 last:pr-5"
+                    className="whitespace-nowrap px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-slate-700 first:pl-5 last:pr-5"
                     key={heading}
                     scope="col"
                   >
@@ -783,39 +773,39 @@ export default function IncidentReporting() {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody>
               {filteredCases.map((incident) => {
                 const isExpanded = expandedCaseId === incident.id;
                 return (
                   <Fragment key={incident.id}>
-                    <tr className="align-top transition hover:bg-slate-50/70">
-                      <td className="whitespace-nowrap px-4 py-4 pl-5 text-xs font-semibold text-navy-700">
+                    <tr className="align-top transition hover:bg-slate-100">
+                      <td className="whitespace-nowrap px-4 py-4 pl-5 text-xs font-semibold text-[#0F2942]">
                         {incident.id}
                       </td>
                       <td className="max-w-[240px] px-4 py-4">
                         <p className="text-sm font-semibold text-slate-800">
                           {translateIncidentType(incident.type, t)}
                         </p>
-                        <p className="mt-1 text-xs leading-5 text-slate-500">
+                        <p className="mt-1 text-xs leading-5 text-slate-700">
                           {translateIncidentSummary(incident.summary, t)}
                         </p>
                       </td>
                       <td className="whitespace-nowrap px-4 py-4">
                         <p className="text-xs font-medium text-slate-800">{incident.complainant}</p>
-                        <p className="my-1 text-[10px] font-medium uppercase tracking-wide text-slate-400">
+                        <p className="my-1 text-[10px] font-medium uppercase tracking-wide text-slate-600">
                           {t('incident.vs')}
                         </p>
-                        <p className="text-xs text-slate-600">{incident.respondent}</p>
+                        <p className="text-xs text-slate-700">{incident.respondent}</p>
                       </td>
                       <td className="whitespace-nowrap px-4 py-4">
                         <p className="text-xs font-medium text-slate-700">{incident.purok}</p>
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-1 text-xs text-slate-700">
                           {translateLocation(incident.location, t)}
                         </p>
                       </td>
                       <td className="whitespace-nowrap px-4 py-4">
                         <p className="text-xs font-medium text-slate-700">{incident.dateFiled}</p>
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-1 text-xs text-slate-700">
                           {incident.hearing.startsWith('No agreement')
                             ? incident.hearing.replace(
                                 'No agreement',
@@ -831,7 +821,7 @@ export default function IncidentReporting() {
                         <button
                           aria-expanded={isExpanded}
                           aria-controls={`details-${incident.id}`}
-                          className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-teal-700 hover:bg-teal-50 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                          className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-[#0F2942] hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                           onClick={() =>
                             setExpandedCaseId(isExpanded ? null : incident.id)
                           }
@@ -847,17 +837,17 @@ export default function IncidentReporting() {
                     </tr>
                     {isExpanded && (
                       <tr id={`details-${incident.id}`}>
-                        <td className="bg-slate-50/70 px-5 py-5" colSpan={7}>
+                        <td className="bg-slate-100 px-5 py-5" colSpan={7}>
                           <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
                             <div>
-                              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
                                 {t('incident.narrative')}
                               </h3>
                               <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-700">
                                 {incident.narrative}
                               </p>
                               {incident.incidentDateTime && (
-                                <p className="mt-3 text-xs text-slate-500">
+                                <p className="mt-3 text-xs text-slate-700">
                                   {t('incident.incidentDate')}{' '}
                                   <span className="font-medium text-slate-700">
                                     {new Intl.DateTimeFormat(lang === 'tl' ? 'fil-PH' : 'en-PH', {
@@ -868,14 +858,14 @@ export default function IncidentReporting() {
                                 </p>
                               )}
                               {incident.contact && (
-                                <p className="mt-2 text-xs text-slate-500">
+                                <p className="mt-2 text-xs text-slate-700">
                                   {t('incident.complainantContact')}{' '}
                                   <span className="font-medium text-slate-700">
                                     {incident.contact}
                                   </span>
                                 </p>
                               )}
-                              <p className="mt-4 text-xs text-slate-500">
+                              <p className="mt-4 text-xs text-slate-700">
                                 {t('incident.assignedOfficer')}{' '}
                                 <span className="font-semibold text-slate-700">
                                   {incident.luponOfficer}
@@ -883,10 +873,10 @@ export default function IncidentReporting() {
                               </p>
                             </div>
                             {role !== 'resident' && (
-                              <label className="text-xs font-semibold text-slate-600">
+                              <label className="text-xs font-semibold text-slate-700">
                                 {t('incident.updateStatus')}
                                 <select
-                                  className="mt-2 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                                  className="mt-2 h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                                   onChange={(event) => updateStatus(incident.id, event.target.value)}
                                   value={incident.status}
                                 >
@@ -907,7 +897,7 @@ export default function IncidentReporting() {
               })}
               {filteredCases.length === 0 && (
                 <tr>
-                  <td className="px-5 py-12 text-center text-sm text-slate-500" colSpan={7}>
+                  <td className="px-5 py-12 text-center text-sm text-slate-700" colSpan={7}>
                     {t('incident.noMatches')}
                   </td>
                 </tr>
@@ -915,7 +905,7 @@ export default function IncidentReporting() {
             </tbody>
           </table>
         </div>
-        <div className="border-t border-slate-100 px-5 py-3 text-[11px] leading-5 text-slate-500">
+        <div className="border-t border-slate-300 px-5 py-3 text-[11px] leading-5 text-slate-700">
           {t('incident.sampleNote')}
         </div>
       </section>

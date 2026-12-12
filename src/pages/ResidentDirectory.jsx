@@ -1,8 +1,10 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { UsersRound } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useRole } from '../context/RoleContext';
 import { useData } from '../context/DataContext';
 import { initialResidents } from '../context/demoData';
+import PageHeader from '../components/PageHeader';
 
 const purokFilters = ['All', ...Array.from({ length: 7 }, (_, index) => `Purok ${index + 1}`)];
 
@@ -34,7 +36,7 @@ const verificationLabels = {
 const statusStyles = {
   Verified: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
   'Pending Verification': 'bg-amber-50 text-amber-800 ring-amber-200',
-  'Not Applicable': 'bg-slate-100 text-slate-600 ring-slate-200',
+  'Not Applicable': 'bg-slate-100 text-slate-700 ring-slate-200',
 };
 
 function createInitialForm() {
@@ -335,40 +337,31 @@ export default function ResidentDirectory() {
   return (
     <Fragment>
       <section className="mx-auto max-w-[1440px] space-y-6">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-          <div>
-            <p className="text-sm font-medium text-teal-700">{t('title.brandline')}</p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-              {t('title.residents')}
-            </h1>
-            <p className="mt-1 text-sm text-slate-500">{t('directory.intro')}</p>
-          </div>
-          <span className="text-xs font-medium text-slate-500">
-            {t(role === 'protection' ? 'role.protectionLabel' : 'role.staffLabel')}
-          </span>
-        </div>
+        <PageHeader
+          actionLabel={t('directory.registerButton')}
+          actionRef={registerTriggerRef}
+          icon={UsersRound}
+          onAction={openRegisterModal}
+          subtitle={t('directory.intro')}
+          title={t('title.residents')}
+        />
 
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {counters.map((counter) => {
-            const tone = {
-              navy: 'bg-slate-100 text-navy-700',
-              teal: 'bg-teal-50 text-teal-700',
-              violet: 'bg-violet-50 text-violet-700',
-              amber: 'bg-amber-50 text-amber-700',
-            }[counter.tone];
+            const tone = 'bg-[#0F2942] text-white';
             return (
               <article
-                className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-4 shadow-sm"
+                className="bc-card flex items-center justify-between gap-3 px-4 py-4"
                 key={counter.key}
               >
                 <div>
-                  <p className="text-xs font-medium text-slate-500">{t(counter.key)}</p>
+                  <p className="text-xs font-medium text-slate-700">{t(counter.key)}</p>
                   <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
                     {counter.value}
                   </p>
-                  <p className="mt-1 text-[11px] text-slate-500">{t(counter.detail)}</p>
+                  <p className="mt-1 text-[11px] text-slate-700">{t(counter.detail)}</p>
                 </div>
-                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tone}`}>
+                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${tone}`}>
                   <Icon name={counter.icon} />
                 </span>
               </article>
@@ -376,32 +369,23 @@ export default function ResidentDirectory() {
           })}
         </div>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <section className="bc-card p-4 sm:p-5">
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-3 sm:flex-row">
               <label className="relative min-w-0 flex-1">
                 <span className="sr-only">{t('directory.searchLabel')}</span>
                 <Icon
                   name="search"
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600"
                 />
                 <input
-                  className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                  className="h-11 w-full rounded-md border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-800 placeholder:text-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder={t('directory.searchPlaceholder')}
                   type="search"
                   value={search}
                 />
               </label>
-              <button
-                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-navy-700 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-navy-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
-                onClick={openRegisterModal}
-                ref={registerTriggerRef}
-                type="button"
-              >
-                <Icon name="plus" className="h-[18px] w-[18px]" />
-                {t('directory.registerButton')}
-              </button>
             </div>
 
             <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t('directory.filterPurok')}>
@@ -412,8 +396,8 @@ export default function ResidentDirectory() {
                     aria-pressed={active}
                     className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-medium transition ${
                       active
-                        ? 'border-navy-700 bg-navy-700 text-white'
-                        : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+                        ? 'border-[#0F2942] bg-[#0F2942] text-white'
+                        : 'border-slate-300 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
                     }`}
                     key={purok}
                     onClick={() => setPurokFilter(purok)}
@@ -425,10 +409,10 @@ export default function ResidentDirectory() {
               })}
             </div>
 
-            <label className="flex items-center gap-3 text-xs font-medium text-slate-600 sm:max-w-sm">
+            <label className="flex items-center gap-3 text-xs font-medium text-slate-700 sm:max-w-sm">
               <span>{t('directory.filterSector')}</span>
               <select
-                className="h-10 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                className="h-10 min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                 onChange={(event) => setSectorFilter(event.target.value)}
                 value={sectorFilter}
               >
@@ -444,7 +428,7 @@ export default function ResidentDirectory() {
           {successResidentId && (
             <div
               aria-live="polite"
-              className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+              className="mt-4 flex items-center justify-between gap-3 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
               role="status"
             >
               <span>{t('directory.success', { id: successResidentId })}</span>
@@ -462,14 +446,14 @@ export default function ResidentDirectory() {
 
         <section
           aria-labelledby="resident-directory-heading"
-          className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+          className="bc-card overflow-hidden"
         >
-          <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+          <div className="flex items-center justify-between gap-3 border-b border-slate-300 px-5 py-4">
             <div>
-              <h2 id="resident-directory-heading" className="text-base font-semibold text-slate-900">
+              <h2 id="resident-directory-heading" className="text-base font-semibold text-[#0F2942]">
                 {t('directory.tableTitle')}
               </h2>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-700">
                 {t('directory.resultCount', {
                   shown: visibleResidents.length,
                   total: residents.length,
@@ -478,8 +462,8 @@ export default function ResidentDirectory() {
             </div>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1050px] divide-y divide-slate-100 text-left">
-              <thead className="bg-slate-50/80">
+            <table className="bc-table min-w-[1050px]">
+              <thead className="bg-slate-100">
                 <tr>
                   {[
                     'directory.residentId',
@@ -491,7 +475,7 @@ export default function ResidentDirectory() {
                     'directory.profile',
                   ].map((key) => (
                     <th
-                      className="whitespace-nowrap px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-slate-500 first:pl-5 last:pr-5"
+                      className="whitespace-nowrap px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-slate-700 first:pl-5 last:pr-5"
                       key={key}
                       scope="col"
                     >
@@ -500,15 +484,15 @@ export default function ResidentDirectory() {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody>
                 {visibleResidents.map((resident) => (
-                  <tr className="align-top transition hover:bg-slate-50/70" key={resident.id}>
-                    <td className="whitespace-nowrap px-4 py-4 pl-5 text-xs font-semibold text-navy-700">
+                  <tr className="align-top transition hover:bg-slate-100" key={resident.id}>
+                    <td className="whitespace-nowrap px-4 py-4 pl-5 text-xs font-semibold text-[#0F2942]">
                       {resident.id}
                     </td>
                     <td className="px-4 py-4">
                       <p className="text-sm font-medium text-slate-800">{resident.name}</p>
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-slate-700">
                         {t('directory.ageSex', {
                           age: resident.age,
                           sex: t(sexes.find((sex) => sex.value === resident.sex)?.labelKey),
@@ -517,11 +501,11 @@ export default function ResidentDirectory() {
                     </td>
                     <td className="whitespace-nowrap px-4 py-4">
                       <p className="text-sm text-slate-700">{resident.purok}</p>
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-slate-700">
                         {t('directory.householdShort', { number: resident.householdNumber })}
                       </p>
                     </td>
-                    <td className="whitespace-nowrap px-4 py-4 text-sm text-slate-600">
+                    <td className="whitespace-nowrap px-4 py-4 text-sm text-slate-700">
                       {resident.contact}
                     </td>
                     <td className="px-4 py-4">
@@ -551,7 +535,7 @@ export default function ResidentDirectory() {
                     </td>
                     <td className="whitespace-nowrap px-4 py-4 pr-5">
                       <button
-                        className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-teal-700 hover:bg-teal-50 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                        className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-[#0F2942] hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                         onClick={(event) => {
                           lastDrawerTriggerRef.current = event.currentTarget;
                           setSelectedResidentId(resident.id);
@@ -566,7 +550,7 @@ export default function ResidentDirectory() {
                 ))}
                 {visibleResidents.length === 0 && (
                   <tr>
-                    <td className="px-5 py-12 text-center text-sm text-slate-500" colSpan={7}>
+                    <td className="px-5 py-12 text-center text-sm text-slate-700" colSpan={7}>
                       {t('directory.noResidents')}
                     </td>
                   </tr>
@@ -574,7 +558,7 @@ export default function ResidentDirectory() {
               </tbody>
             </table>
           </div>
-          <div className="border-t border-slate-100 px-5 py-3 text-[11px] leading-5 text-slate-500">
+          <div className="border-t border-slate-300 px-5 py-3 text-[11px] leading-5 text-slate-700">
             {t('directory.sampleNote')}
           </div>
         </section>
@@ -591,12 +575,12 @@ export default function ResidentDirectory() {
             ref={profileDrawerRef}
             aria-labelledby="resident-profile-title"
             aria-modal="true"
-            className="flex h-full w-full max-w-xl flex-col overflow-y-auto border-l border-slate-200 bg-white shadow-2xl"
+            className="flex h-full w-full max-w-xl flex-col overflow-y-auto border-l border-slate-300 bg-white "
             role="dialog"
           >
-            <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-100 bg-white px-5 py-4 sm:px-7">
+            <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-300 bg-white px-5 py-4 sm:px-7">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-teal-700">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#0F2942]">
                   {selectedResident.id}
                 </p>
                 <h2
@@ -607,7 +591,7 @@ export default function ResidentDirectory() {
                 >
                   {selectedResident.name}
                 </h2>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-slate-700">
                   {t('directory.ageSex', {
                     age: selectedResident.age,
                     sex: t(sexes.find((sex) => sex.value === selectedResident.sex)?.labelKey),
@@ -616,7 +600,7 @@ export default function ResidentDirectory() {
               </div>
               <button
                 aria-label={t('directory.closeProfile')}
-                className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="rounded-md p-2 text-slate-700 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                 onClick={() => setSelectedResidentId(null)}
                 type="button"
               >
@@ -624,37 +608,37 @@ export default function ResidentDirectory() {
               </button>
             </div>
             <div className="space-y-5 px-5 py-5 sm:px-7">
-              <section className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <section className="rounded-md border border-slate-300 bg-slate-50 p-4">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
                   {t('directory.householdDetails')}
                 </h3>
                 <dl className="mt-3 grid gap-3 sm:grid-cols-2">
                   <div>
-                    <dt className="text-xs text-slate-500">{t('directory.householdNumber')}</dt>
+                    <dt className="text-xs text-slate-700">{t('directory.householdNumber')}</dt>
                     <dd className="mt-1 text-sm font-medium text-slate-800">
                       {selectedResident.householdNumber}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-slate-500">{t('directory.householdHead')}</dt>
+                    <dt className="text-xs text-slate-700">{t('directory.householdHead')}</dt>
                     <dd className="mt-1 text-sm font-medium text-slate-800">
                       {selectedResident.householdHead}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-slate-500">{t('directory.householdMembers')}</dt>
+                    <dt className="text-xs text-slate-700">{t('directory.householdMembers')}</dt>
                     <dd className="mt-1 text-sm font-medium text-slate-800">
                       {t('directory.memberCount', { count: selectedResident.householdMembers })}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-slate-500">{t('directory.purok')}</dt>
+                    <dt className="text-xs text-slate-700">{t('directory.purok')}</dt>
                     <dd className="mt-1 text-sm font-medium text-slate-800">
                       {selectedResident.purok}
                     </dd>
                   </div>
                   <div className="sm:col-span-2">
-                    <dt className="text-xs text-slate-500">{t('directory.fullAddress')}</dt>
+                    <dt className="text-xs text-slate-700">{t('directory.fullAddress')}</dt>
                     <dd className="mt-1 text-sm font-medium text-slate-800">
                       {selectedResident.address}
                     </dd>
@@ -662,22 +646,22 @@ export default function ResidentDirectory() {
                 </dl>
               </section>
 
-              <section className="rounded-xl border border-slate-200 bg-white p-4">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <section className="rounded-md border border-slate-300 bg-white p-4">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
                   {t('directory.contactDetails')}
                 </h3>
                 <div className="mt-3 space-y-3">
                   <div className="flex items-start gap-3">
-                    <Icon name="phone" className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" />
+                    <Icon name="phone" className="mt-0.5 h-4 w-4 shrink-0 text-[#0F2942]" />
                     <div>
-                      <p className="text-xs text-slate-500">{t('directory.primaryContact')}</p>
+                      <p className="text-xs text-slate-700">{t('directory.primaryContact')}</p>
                       <p className="mt-1 text-sm font-medium text-slate-800">{selectedResident.contact}</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
-                    <Icon name="phone" className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" />
+                    <Icon name="phone" className="mt-0.5 h-4 w-4 shrink-0 text-[#0F2942]" />
                     <div>
-                      <p className="text-xs text-slate-500">{t('directory.emergencyContact')}</p>
+                      <p className="text-xs text-slate-700">{t('directory.emergencyContact')}</p>
                       <p className="mt-1 text-sm font-medium text-slate-800">
                         {selectedResident.emergencyContactName} · {selectedResident.emergencyContactNumber}
                       </p>
@@ -686,38 +670,38 @@ export default function ResidentDirectory() {
                 </div>
               </section>
 
-              <section className="rounded-xl border border-slate-200 bg-white p-4">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <section className="rounded-md border border-slate-300 bg-white p-4">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
                   {t('directory.verificationDetails')}
                 </h3>
                 <dl className="mt-3 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <dt className="text-sm text-slate-600">{t('directory.residencyStatus')}</dt>
+                    <dt className="text-sm text-slate-700">{t('directory.residencyStatus')}</dt>
                     <dd><VerificationBadge status={selectedResident.residencyStatus} t={t} /></dd>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <dt className="text-sm text-slate-600">{t('directory.voterStatus')}</dt>
+                    <dt className="text-sm text-slate-700">{t('directory.voterStatus')}</dt>
                     <dd><VerificationBadge status={selectedResident.voterStatus} t={t} /></dd>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <dt className="text-sm text-slate-600">{t('directory.indigencyStatus')}</dt>
+                    <dt className="text-sm text-slate-700">{t('directory.indigencyStatus')}</dt>
                     <dd><VerificationBadge status={selectedResident.indigencyStatus} t={t} /></dd>
                   </div>
                 </dl>
               </section>
 
-              <section className="rounded-xl border border-slate-200 bg-white p-4">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <section className="rounded-md border border-slate-300 bg-white p-4">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
                   {t('directory.quickReferences')}
                 </h3>
                 <div className="mt-3 grid grid-cols-2 gap-3">
-                  <div className="rounded-lg bg-teal-50 p-3">
+                  <div className="rounded-md bg-teal-50 p-3">
                     <p className="text-xs text-teal-800">{t('directory.assistanceRequests')}</p>
                     <p className="mt-1 text-xl font-bold text-teal-950">
                       {selectedResident.assistanceCount}
                     </p>
                   </div>
-                  <div className="rounded-lg bg-slate-100 p-3">
+                  <div className="rounded-md bg-slate-100 p-3">
                     <p className="text-xs text-slate-700">{t('directory.blotterInvolvements')}</p>
                     <p className="mt-1 text-xl font-bold text-slate-900">
                       {selectedResident.blotterCount}
@@ -742,24 +726,24 @@ export default function ResidentDirectory() {
             aria-labelledby="resident-register-title"
             aria-describedby="resident-register-description"
             aria-modal="true"
-            className="max-h-[calc(100vh-1.5rem)] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl sm:max-h-[calc(100vh-3rem)]"
+            className="max-h-[calc(100vh-1.5rem)] w-full max-w-2xl overflow-y-auto rounded-lg border border-slate-300 bg-white  sm:max-h-[calc(100vh-3rem)]"
             role="dialog"
           >
-            <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-100 bg-white px-5 py-4 sm:px-7">
+            <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-300 bg-white px-5 py-4 sm:px-7">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-teal-700">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#0F2942]">
                   {t('title.brandline')}
                 </p>
-                <h2 id="resident-register-title" className="mt-1 text-lg font-bold text-slate-900">
+                <h2 id="resident-register-title" className="mt-1 text-lg font-bold text-[#0F2942]">
                   {t('directory.registerTitle')}
                 </h2>
-                <p id="resident-register-description" className="mt-1 text-sm text-slate-500">
+                <p id="resident-register-description" className="mt-1 text-sm text-slate-700">
                   {t('directory.registerDescription')}
                 </p>
               </div>
               <button
                 aria-label={t('directory.closeRegister')}
-                className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="rounded-md p-2 text-slate-700 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                 onClick={() => setIsRegisterModalOpen(false)}
                 type="button"
               >
@@ -775,10 +759,10 @@ export default function ResidentDirectory() {
                     aria-describedby={formErrors.name ? 'resident-name-error' : undefined}
                     aria-invalid={Boolean(formErrors.name)}
                     autoComplete="name"
-                    className={`mt-1.5 h-11 w-full rounded-lg border bg-white px-3 text-sm text-slate-800 outline-none focus:ring-2 ${
+                    className={`mt-1.5 h-11 w-full rounded-md border bg-white px-3 text-sm text-slate-800 outline-none focus:ring-2 ${
                       formErrors.name
                         ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                        : 'border-slate-300 focus:border-teal-600 focus:ring-teal-100'
+                        : 'border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]'
                     }`}
                     minLength={3}
                     onChange={(event) => updateFormField('name', event.target.value)}
@@ -798,10 +782,10 @@ export default function ResidentDirectory() {
                   <input
                     aria-describedby={formErrors.age ? 'resident-age-error' : undefined}
                     aria-invalid={Boolean(formErrors.age)}
-                    className={`mt-1.5 h-11 w-full rounded-lg border bg-white px-3 text-sm text-slate-800 outline-none focus:ring-2 ${
+                    className={`mt-1.5 h-11 w-full rounded-md border bg-white px-3 text-sm text-slate-800 outline-none focus:ring-2 ${
                       formErrors.age
                         ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                        : 'border-slate-300 focus:border-teal-600 focus:ring-teal-100'
+                        : 'border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]'
                     }`}
                     max="120"
                     min="0"
@@ -823,10 +807,10 @@ export default function ResidentDirectory() {
                   <select
                     aria-describedby={formErrors.sex ? 'resident-sex-error' : undefined}
                     aria-invalid={Boolean(formErrors.sex)}
-                    className={`mt-1.5 h-11 w-full rounded-lg border bg-white px-3 text-sm outline-none focus:ring-2 ${
+                    className={`mt-1.5 h-11 w-full rounded-md border bg-white px-3 text-sm outline-none focus:ring-2 ${
                       formErrors.sex
                         ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                        : 'border-slate-300 text-slate-800 focus:border-teal-600 focus:ring-teal-100'
+                        : 'border-slate-300 text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]'
                     }`}
                     onChange={(event) => updateFormField('sex', event.target.value)}
                     required
@@ -849,10 +833,10 @@ export default function ResidentDirectory() {
                   <select
                     aria-describedby={formErrors.purok ? 'resident-purok-error' : undefined}
                     aria-invalid={Boolean(formErrors.purok)}
-                    className={`mt-1.5 h-11 w-full rounded-lg border bg-white px-3 text-sm outline-none focus:ring-2 ${
+                    className={`mt-1.5 h-11 w-full rounded-md border bg-white px-3 text-sm outline-none focus:ring-2 ${
                       formErrors.purok
                         ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                        : 'border-slate-300 text-slate-800 focus:border-teal-600 focus:ring-teal-100'
+                        : 'border-slate-300 text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]'
                     }`}
                     onChange={(event) => updateFormField('purok', event.target.value)}
                     required
@@ -875,10 +859,10 @@ export default function ResidentDirectory() {
                   <input
                     aria-describedby={formErrors.householdNumber ? 'resident-household-error' : undefined}
                     aria-invalid={Boolean(formErrors.householdNumber)}
-                    className={`mt-1.5 h-11 w-full rounded-lg border bg-white px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:ring-2 ${
+                    className={`mt-1.5 h-11 w-full rounded-md border bg-white px-3 text-sm text-slate-800 outline-none placeholder:text-slate-600 focus:ring-2 ${
                       formErrors.householdNumber
                         ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                        : 'border-slate-300 focus:border-teal-600 focus:ring-teal-100'
+                        : 'border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]'
                     }`}
                     onChange={(event) => updateFormField('householdNumber', event.target.value)}
                     placeholder={t('directory.householdPlaceholder')}
@@ -898,10 +882,10 @@ export default function ResidentDirectory() {
                     aria-describedby={formErrors.contact ? 'resident-contact-error' : 'resident-contact-hint'}
                     aria-invalid={Boolean(formErrors.contact)}
                     autoComplete="tel"
-                    className={`mt-1.5 h-11 w-full rounded-lg border bg-white px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:ring-2 ${
+                    className={`mt-1.5 h-11 w-full rounded-md border bg-white px-3 text-sm text-slate-800 outline-none placeholder:text-slate-600 focus:ring-2 ${
                       formErrors.contact
                         ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                        : 'border-slate-300 focus:border-teal-600 focus:ring-teal-100'
+                        : 'border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]'
                     }`}
                     inputMode="numeric"
                     maxLength={11}
@@ -912,7 +896,7 @@ export default function ResidentDirectory() {
                     type="tel"
                     value={residentForm.contact}
                   />
-                  <span className="mt-1 block text-xs font-normal text-slate-500" id="resident-contact-hint">
+                  <span className="mt-1 block text-xs font-normal text-slate-700" id="resident-contact-hint">
                     {t('directory.contactHint')}
                   </span>
                   {formErrors.contact && (
@@ -926,22 +910,22 @@ export default function ResidentDirectory() {
                   <legend className="text-sm font-medium text-slate-700">
                     {t('directory.formSectors')}
                   </legend>
-                  <p className="mt-1 text-xs text-slate-500">{t('directory.formSectorsHint')}</p>
+                  <p className="mt-1 text-xs text-slate-700">{t('directory.formSectorsHint')}</p>
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
                     {sectors.map((sector) => {
                       const checked = residentForm.sectors.includes(sector.value);
                       return (
                         <label
-                          className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 text-sm transition ${
+                          className={`flex cursor-pointer items-start gap-2.5 rounded-md border p-3 text-sm transition ${
                             checked
                               ? 'border-teal-300 bg-teal-50 text-slate-800'
-                              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                              : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
                           }`}
                           key={sector.value}
                         >
                           <input
                             checked={checked}
-                            className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
+                            className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-[#0F2942] focus:ring-[#0F2942]"
                             onChange={() => toggleSector(sector.value)}
                             type="checkbox"
                           />
@@ -952,16 +936,16 @@ export default function ResidentDirectory() {
                   </div>
                 </fieldset>
               </div>
-              <div className="sticky bottom-0 flex flex-col-reverse gap-3 border-t border-slate-100 bg-white pt-4 sm:flex-row sm:justify-end">
+              <div className="sticky bottom-0 flex flex-col-reverse gap-3 border-t border-slate-300 bg-white pt-4 sm:flex-row sm:justify-end">
                 <button
-                  className="inline-flex h-11 items-center justify-center rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2"
+                  className="inline-flex h-11 items-center justify-center rounded-md border border-slate-300 px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                   onClick={() => setIsRegisterModalOpen(false)}
                   type="button"
                 >
                   {t('directory.cancel')}
                 </button>
                 <button
-                  className="inline-flex h-11 items-center justify-center rounded-lg bg-navy-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-navy-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
+                  className="inline-flex h-11 items-center justify-center rounded-md bg-[#0F2942] px-5 text-sm font-semibold text-white  transition hover:bg-[#173A59] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                   type="submit"
                 >
                   {t('directory.submit')}

@@ -1,6 +1,8 @@
+import { LayoutDashboard } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useRole } from '../context/RoleContext';
 import { useData } from '../context/DataContext';
+import PageHeader from '../components/PageHeader';
 
 const followUps = [
   {
@@ -272,22 +274,16 @@ export default function DashboardOverview({ onNavigate }) {
 
   return (
     <section className="mx-auto max-w-[1440px] space-y-6">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-        <div>
-          <p className="text-sm font-semibold text-[#0F2942]">{t('title.brandline')}</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-            {t(role === 'resident' ? 'role.myPortal' : 'title.dashboard')}
-          </h1>
-          <p className="mt-1 text-sm text-slate-700">
-            {t(role === 'resident' ? 'role.myPortalIntro' : 'dashboard.intro')}
-          </p>
-        </div>
-        <p className="text-xs font-medium text-slate-700">
-          {new Intl.DateTimeFormat(lang === 'tl' ? 'fil-PH' : 'en-PH', {
-            dateStyle: 'full',
-          }).format(new Date())}
-        </p>
-      </div>
+      <PageHeader
+        actionLabel={t('dashboard.logIncident')}
+        icon={LayoutDashboard}
+        meta={new Intl.DateTimeFormat(lang === 'tl' ? 'fil-PH' : 'en-PH', {
+          dateStyle: 'full',
+        }).format(new Date())}
+        onAction={() => onNavigate('incidents')}
+        subtitle={t(role === 'resident' ? 'role.myPortalIntro' : 'dashboard.intro')}
+        title={t(role === 'resident' ? 'role.myPortal' : 'title.dashboard')}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {visibleMetrics.map((metric) => (
@@ -315,7 +311,7 @@ export default function DashboardOverview({ onNavigate }) {
 
       <section aria-labelledby="citizen-services-heading">
         <div className="mb-3 flex items-center justify-between">
-          <h2 id="citizen-services-heading" className="text-lg font-bold text-slate-900">
+          <h2 id="citizen-services-heading" className="text-lg font-bold text-[#0F2942]">
             {t('dashboard.servicesTitle')}
           </h2>
         </div>
@@ -360,7 +356,7 @@ export default function DashboardOverview({ onNavigate }) {
         >
           <div className="flex items-center justify-between border-b border-slate-300 px-5 py-4">
             <div>
-              <h2 id="recent-activity-heading" className="text-base font-semibold text-slate-900">
+              <h2 id="recent-activity-heading" className="text-base font-semibold text-[#0F2942]">
                 {t(role === 'resident' ? 'role.mySubmittedReports' : 'dashboard.recentActivity')}
               </h2>
               <p className="mt-1 text-xs text-slate-700">
@@ -449,7 +445,7 @@ export default function DashboardOverview({ onNavigate }) {
                 <Icon name="clock" className="h-4 w-4" />
               </span>
               <div>
-                <h2 id="follow-ups-heading" className="text-sm font-bold text-slate-900">
+                <h2 id="follow-ups-heading" className="text-sm font-bold text-[#0F2942]">
                   {t('dashboard.priorityFollowUps')}
                 </h2>
                 <p className="text-xs text-slate-700">{t('dashboard.scheduledReminders')}</p>

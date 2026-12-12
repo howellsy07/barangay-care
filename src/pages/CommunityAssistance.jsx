@@ -1,7 +1,9 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { HeartHandshake } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useRole } from '../context/RoleContext';
 import { useData } from '../context/DataContext';
+import PageHeader, { CitizenServiceBanner } from '../components/PageHeader';
 
 const categories = [
   { value: 'All', labelKey: 'assistance.categoryAll' },
@@ -409,10 +411,10 @@ export default function CommunityAssistance() {
       <div className="flex flex-wrap gap-1.5">
         {availableActions.map((action) => (
           <button
-            className={`rounded-md px-2.5 py-1.5 text-[11px] font-semibold transition focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-1 ${
+            className={`rounded-md px-2.5 py-1.5 text-[11px] font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942] ${
               action.nextStatus === 'Declined'
                 ? 'border border-rose-200 bg-white text-rose-700 hover:bg-rose-50'
-                : 'bg-navy-700 text-white hover:bg-navy-800'
+                : 'bg-[#0F2942] text-white hover:bg-[#173A59]'
             }`}
             key={action.nextStatus}
             onClick={() => updateStatus(request.id, action.nextStatus)}
@@ -428,44 +430,37 @@ export default function CommunityAssistance() {
   return (
     <Fragment>
     <section className="mx-auto max-w-[1440px] space-y-6">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-        <div>
-          <p className="text-sm font-medium text-teal-700">{t('title.brandline')}</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-            {t(role === 'resident' ? 'assistance.residentTitle' : 'assistance.title')}
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            {t(role === 'resident' ? 'assistance.residentIntro' : 'assistance.intro')}
-          </p>
-        </div>
-        <span className="text-xs font-medium text-slate-500">
-          {role === 'resident'
-            ? t(currentUser.roleLabelKey)
-            : `${t('nav.city')} · Purok 1–7`}
-        </span>
-      </div>
+      <PageHeader
+        actionLabel={t('assistance.requestButton')}
+        actionRef={requestTriggerRef}
+        icon={HeartHandshake}
+        onAction={openRequestModal}
+        subtitle={t(role === 'resident' ? 'assistance.residentIntro' : 'assistance.intro')}
+        title={t(role === 'resident' ? 'assistance.residentTitle' : 'assistance.title')}
+      />
+      {role === 'resident' && (
+        <CitizenServiceBanner
+          description={t('dashboard.serviceAssistanceDescription')}
+          timeframe="dashboard.serviceAssistanceTime"
+          title={t('dashboard.serviceAssistance')}
+        />
+      )}
 
       <div className={`grid gap-3 ${role === 'resident' ? 'sm:grid-cols-3' : 'sm:grid-cols-2 xl:grid-cols-4'}`}>
         {counters.map((counter) => {
-          const iconTone = {
-            slate: 'bg-slate-100 text-slate-700',
-            amber: 'bg-amber-50 text-amber-700',
-            blue: 'bg-blue-50 text-blue-700',
-            teal: 'bg-teal-50 text-teal-700',
-            emerald: 'bg-emerald-50 text-emerald-700',
-          }[counter.tone];
+          const iconTone = 'bg-[#0F2942] text-white';
           return (
             <article
-              className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-4 shadow-sm"
+              className="bc-card flex items-center justify-between gap-3 px-4 py-4"
               key={counter.labelKey}
             >
               <div>
-                <p className="text-xs font-medium text-slate-500">{t(counter.labelKey)}</p>
+                <p className="text-xs font-medium text-slate-700">{t(counter.labelKey)}</p>
                 <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
                   {counter.value}
                 </p>
               </div>
-              <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${iconTone}`}>
+              <span className={`flex h-10 w-10 items-center justify-center rounded-md ${iconTone}`}>
                 <Icon name={counter.icon} />
               </span>
             </article>
@@ -473,32 +468,23 @@ export default function CommunityAssistance() {
         })}
       </div>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+      <section className="bc-card p-4 sm:p-5">
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-3 sm:flex-row">
             <label className="relative min-w-0 flex-1">
               <span className="sr-only">{t('assistance.searchLabel')}</span>
               <Icon
                 name="search"
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600"
               />
               <input
-                className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                className="h-11 w-full rounded-md border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-800 placeholder:text-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder={t('assistance.searchPlaceholder')}
                 type="search"
                 value={search}
               />
             </label>
-            <button
-              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-navy-700 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-navy-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
-              onClick={openRequestModal}
-              ref={requestTriggerRef}
-              type="button"
-            >
-              <Icon name="assistance" className="h-[18px] w-[18px]" />
-              + {t('assistance.requestButton')}
-            </button>
           </div>
 
           <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t('assistance.categoryFilter')}>
@@ -509,8 +495,8 @@ export default function CommunityAssistance() {
                   aria-pressed={active}
                   className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-medium transition ${
                     active
-                      ? 'border-navy-700 bg-navy-700 text-white'
-                      : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+                      ? 'border-[#0F2942] bg-[#0F2942] text-white'
+                      : 'border-slate-300 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
                   }`}
                   key={category.value}
                   onClick={() => setCategoryFilter(category.value)}
@@ -522,10 +508,10 @@ export default function CommunityAssistance() {
             })}
           </div>
 
-          <label className="flex items-center gap-3 text-xs font-medium text-slate-600 sm:max-w-xs">
+          <label className="flex items-center gap-3 text-xs font-medium text-slate-700 sm:max-w-xs">
             <span>{t('assistance.statusFilter')}</span>
             <select
-              className="h-10 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+              className="h-10 min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
               onChange={(event) => setStatusFilter(event.target.value)}
               value={statusFilter}
             >
@@ -541,7 +527,7 @@ export default function CommunityAssistance() {
         {successRequestId && (
           <div
             aria-live="polite"
-            className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+            className="mt-4 flex items-center justify-between gap-3 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
             role="status"
           >
             <span>{t('assistance.form.success', { id: successRequestId })}</span>
@@ -559,14 +545,14 @@ export default function CommunityAssistance() {
 
       <section
         aria-labelledby="assistance-requests-heading"
-        className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+        className="bc-card overflow-hidden"
       >
-        <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-300 px-5 py-4">
           <div>
-            <h2 id="assistance-requests-heading" className="text-base font-semibold text-slate-900">
+            <h2 id="assistance-requests-heading" className="text-base font-semibold text-[#0F2942]">
               {t(role === 'resident' ? 'assistance.residentTableTitle' : 'assistance.tableTitle')}
             </h2>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-slate-700">
               {t('assistance.resultCount', {
                 shown: visibleRequests.length,
                 total: roleRequests.length,
@@ -576,8 +562,8 @@ export default function CommunityAssistance() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1050px] divide-y divide-slate-100 text-left">
-            <thead className="bg-slate-50/80">
+          <table className="bc-table min-w-[1050px]">
+            <thead className="bg-slate-100">
               <tr>
                 {[
                   'assistance.requestId',
@@ -590,7 +576,7 @@ export default function CommunityAssistance() {
                   'assistance.detailsTitle',
                 ].map((heading) => (
                   <th
-                    className="whitespace-nowrap px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-slate-500 first:pl-5 last:pr-5"
+                    className="whitespace-nowrap px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-slate-700 first:pl-5 last:pr-5"
                     key={heading}
                     scope="col"
                   >
@@ -599,14 +585,14 @@ export default function CommunityAssistance() {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody>
               {visibleRequests.map((request) => {
                 const isExpanded = expandedRequestId === request.id;
                 const detailColumnCount = role === 'resident' ? 7 : 8;
                 return (
                   <Fragment key={request.id}>
-                    <tr className="align-top transition hover:bg-slate-50/70">
-                      <td className="whitespace-nowrap px-4 py-4 pl-5 text-xs font-semibold text-navy-700">
+                    <tr className="align-top transition hover:bg-slate-100">
+                      <td className="whitespace-nowrap px-4 py-4 pl-5 text-xs font-semibold text-[#0F2942]">
                         {request.id}
                       </td>
                       <td className="whitespace-nowrap px-4 py-4 text-sm font-medium text-slate-800">
@@ -614,7 +600,7 @@ export default function CommunityAssistance() {
                       </td>
                       <td className="whitespace-nowrap px-4 py-4">
                         <p className="text-sm font-medium text-slate-800">{request.resident}</p>
-                        <p className="mt-1 text-xs text-slate-500">{request.purok}</p>
+                        <p className="mt-1 text-xs text-slate-700">{request.purok}</p>
                       </td>
                       <td className="max-w-[220px] px-4 py-4">
                         {request.amount > 0 && (
@@ -622,11 +608,11 @@ export default function CommunityAssistance() {
                             {formatAmount(request.amount)}
                           </p>
                         )}
-                        <p className={`${request.amount > 0 ? 'mt-1' : ''} text-xs leading-5 text-slate-500`}>
+                        <p className={`${request.amount > 0 ? 'mt-1' : ''} text-xs leading-5 text-slate-700`}>
                           {translatePurpose(request.purpose)}
                         </p>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-4 text-xs text-slate-600">
+                      <td className="whitespace-nowrap px-4 py-4 text-xs text-slate-700">
                         {request.date}
                       </td>
                       <td className="whitespace-nowrap px-4 py-4">
@@ -639,7 +625,7 @@ export default function CommunityAssistance() {
                         <button
                           aria-controls={`assistance-details-${request.id}`}
                           aria-expanded={isExpanded}
-                          className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-teal-700 hover:bg-teal-50 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                          className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-[#0F2942] hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                           onClick={() =>
                             setExpandedRequestId(isExpanded ? null : request.id)
                           }
@@ -655,26 +641,26 @@ export default function CommunityAssistance() {
                     </tr>
                     {isExpanded && (
                       <tr id={`assistance-details-${request.id}`}>
-                        <td className="bg-slate-50/70 px-5 py-5" colSpan={detailColumnCount}>
+                        <td className="bg-slate-100 px-5 py-5" colSpan={detailColumnCount}>
                           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
                             <div>
-                              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
                                 {t('assistance.detailsTitle')}
                               </h3>
                               <p className="mt-2 text-sm font-medium text-slate-800">
                                 {t(categories.find((category) => category.value === request.category)?.labelKey)}
                               </p>
-                              <p className="mt-1 text-sm text-slate-600">
+                              <p className="mt-1 text-sm text-slate-700">
                                 {translatePurpose(request.purpose)}
                               </p>
                               {request.amount > 0 && (
-                                <p className="mt-2 text-sm font-semibold text-navy-700">
+                                <p className="mt-2 text-sm font-semibold text-[#0F2942]">
                                   {formatAmount(request.amount)}
                                 </p>
                               )}
                             </div>
                             <div>
-                              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
                                 {t('assistance.requiredDocuments')}
                               </h3>
                               <ul className="mt-2 space-y-2">
@@ -697,7 +683,7 @@ export default function CommunityAssistance() {
                                       )}
                                     </span>
                                     <span className="min-w-0 flex-1">{t(documentKeys[document.name])}</span>
-                                    <span className="whitespace-nowrap text-[11px] text-slate-500">
+                                    <span className="whitespace-nowrap text-[11px] text-slate-700">
                                       {t(
                                         document.received
                                           ? 'assistance.documentReceived'
@@ -709,7 +695,7 @@ export default function CommunityAssistance() {
                               </ul>
                             </div>
                             <div className="lg:min-w-[180px]">
-                              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
                                 {t('assistance.deskRemarks')}
                               </h3>
                               <p className="mt-2 max-w-xs text-sm leading-6 text-slate-700">
@@ -729,7 +715,7 @@ export default function CommunityAssistance() {
               {visibleRequests.length === 0 && (
                 <tr>
                   <td
-                    className="px-5 py-12 text-center text-sm text-slate-500"
+                    className="px-5 py-12 text-center text-sm text-slate-700"
                     colSpan={role === 'resident' ? 7 : 8}
                   >
                     {t('assistance.noResults')}
@@ -740,7 +726,7 @@ export default function CommunityAssistance() {
           </table>
         </div>
 
-        <div className="border-t border-slate-100 px-5 py-3 text-[11px] leading-5 text-slate-500">
+        <div className="border-t border-slate-300 px-5 py-3 text-[11px] leading-5 text-slate-700">
           {t('assistance.demoNote')}
         </div>
       </section>
@@ -757,24 +743,24 @@ export default function CommunityAssistance() {
           aria-labelledby="assistance-form-title"
           aria-describedby="assistance-form-description"
           aria-modal="true"
-          className="max-h-[calc(100vh-1.5rem)] w-full max-w-3xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl sm:max-h-[calc(100vh-3rem)]"
+          className="max-h-[calc(100vh-1.5rem)] w-full max-w-3xl overflow-y-auto rounded-lg border border-slate-300 bg-white  sm:max-h-[calc(100vh-3rem)]"
           role="dialog"
         >
-          <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-100 bg-white px-5 py-4 sm:px-7">
+          <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-300 bg-white px-5 py-4 sm:px-7">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-teal-700">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#0F2942]">
                 {t('title.brandline')}
               </p>
-              <h2 id="assistance-form-title" className="mt-1 text-lg font-bold text-slate-900">
+              <h2 id="assistance-form-title" className="mt-1 text-lg font-bold text-[#0F2942]">
                 {t('assistance.form.title')}
               </h2>
-              <p id="assistance-form-description" className="mt-1 text-sm text-slate-500">
+              <p id="assistance-form-description" className="mt-1 text-sm text-slate-700">
                 {t('assistance.form.description')}
               </p>
             </div>
             <button
               aria-label={t('assistance.form.close')}
-              className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
+              className="rounded-md p-2 text-slate-700 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
               onClick={() => setIsRequestModalOpen(false)}
               type="button"
             >
@@ -793,10 +779,10 @@ export default function CommunityAssistance() {
                 <select
                   aria-describedby={formErrors.category ? 'assistance-category-error' : undefined}
                   aria-invalid={Boolean(formErrors.category)}
-                  className={`mt-1.5 h-11 w-full rounded-lg border bg-white px-3 text-sm outline-none focus:ring-2 ${
+                  className={`mt-1.5 h-11 w-full rounded-md border bg-white px-3 text-sm outline-none focus:ring-2 ${
                     formErrors.category
                       ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                      : 'border-slate-300 text-slate-800 focus:border-teal-600 focus:ring-teal-100'
+                      : 'border-slate-300 text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]'
                   }`}
                   onChange={(event) => updateRequestCategory(event.target.value)}
                   ref={firstFormFieldRef}
@@ -832,10 +818,10 @@ export default function CommunityAssistance() {
                   }
                   aria-invalid={Boolean(formErrors.resident)}
                   autoComplete="name"
-                  className={`mt-1.5 h-11 w-full rounded-lg border px-3 text-sm text-slate-800 outline-none focus:ring-2 ${
+                  className={`mt-1.5 h-11 w-full rounded-md border px-3 text-sm text-slate-800 outline-none focus:ring-2 ${
                     formErrors.resident
                       ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                      : 'border-slate-300 focus:border-teal-600 focus:ring-teal-100'
+                      : 'border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]'
                   } ${role === 'resident' ? 'bg-slate-50' : 'bg-white'}`}
                   minLength={3}
                   onChange={(event) => updateFormField('resident', event.target.value)}
@@ -844,7 +830,7 @@ export default function CommunityAssistance() {
                   value={requestForm.resident}
                 />
                 {role === 'resident' && (
-                  <span className="mt-1 block text-xs font-normal text-slate-500" id="assistance-applicant-hint">
+                  <span className="mt-1 block text-xs font-normal text-slate-700" id="assistance-applicant-hint">
                     {t('assistance.form.applicantLocked', { name: currentUser.name })}
                   </span>
                 )}
@@ -863,10 +849,10 @@ export default function CommunityAssistance() {
                 <select
                   aria-describedby={formErrors.purok ? 'assistance-purok-error' : undefined}
                   aria-invalid={Boolean(formErrors.purok)}
-                  className={`mt-1.5 h-11 w-full rounded-lg border bg-white px-3 text-sm outline-none focus:ring-2 ${
+                  className={`mt-1.5 h-11 w-full rounded-md border bg-white px-3 text-sm outline-none focus:ring-2 ${
                     formErrors.purok
                       ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                      : 'border-slate-300 text-slate-800 focus:border-teal-600 focus:ring-teal-100'
+                      : 'border-slate-300 text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]'
                   }`}
                   onChange={(event) => updateFormField('purok', event.target.value)}
                   required
@@ -890,10 +876,10 @@ export default function CommunityAssistance() {
                   aria-describedby={formErrors.contact ? 'assistance-contact-error' : 'assistance-contact-hint'}
                   aria-invalid={Boolean(formErrors.contact)}
                   autoComplete="tel"
-                  className={`mt-1.5 h-11 w-full rounded-lg border px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:ring-2 ${
+                  className={`mt-1.5 h-11 w-full rounded-md border px-3 text-sm text-slate-800 outline-none placeholder:text-slate-600 focus:ring-2 ${
                     formErrors.contact
                       ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                      : 'border-slate-300 focus:border-teal-600 focus:ring-teal-100'
+                      : 'border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]'
                   }`}
                   inputMode="numeric"
                   maxLength={11}
@@ -904,7 +890,7 @@ export default function CommunityAssistance() {
                   type="tel"
                   value={requestForm.contact}
                 />
-                <span className="mt-1 block text-xs font-normal text-slate-500" id="assistance-contact-hint">
+                <span className="mt-1 block text-xs font-normal text-slate-700" id="assistance-contact-hint">
                   {t('assistance.form.contactHint')}
                 </span>
                 {formErrors.contact && (
@@ -920,7 +906,7 @@ export default function CommunityAssistance() {
                   <span className="text-rose-600"> *</span>
                 )}
                 <div className="relative mt-1.5">
-                  <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-slate-500">
+                  <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-slate-700">
                     PHP
                   </span>
                   <input
@@ -932,11 +918,11 @@ export default function CommunityAssistance() {
                           : undefined
                     }
                     aria-invalid={Boolean(formErrors.amount)}
-                    className={`h-11 w-full rounded-lg border pl-12 pr-3 text-sm text-slate-800 outline-none focus:ring-2 ${
+                    className={`h-11 w-full rounded-md border pl-12 pr-3 text-sm text-slate-800 outline-none focus:ring-2 ${
                       formErrors.amount
                         ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                        : 'border-slate-300 focus:border-teal-600 focus:ring-teal-100'
-                    } ${requestForm.category === 'Certificate of Indigency' ? 'bg-slate-100 text-slate-500' : 'bg-white'}`}
+                        : 'border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]'
+                    } ${requestForm.category === 'Certificate of Indigency' ? 'bg-slate-100 text-slate-700' : 'bg-white'}`}
                     disabled={requestForm.category === 'Certificate of Indigency'}
                     min="0.01"
                     onChange={(event) => updateFormField('amount', event.target.value)}
@@ -947,7 +933,7 @@ export default function CommunityAssistance() {
                   />
                 </div>
                 {requestForm.category === 'Certificate of Indigency' && (
-                  <span className="mt-1 block text-xs font-normal text-slate-500" id="assistance-amount-hint">
+                  <span className="mt-1 block text-xs font-normal text-slate-700" id="assistance-amount-hint">
                     {t('assistance.form.amountDisabled')}
                   </span>
                 )}
@@ -963,17 +949,17 @@ export default function CommunityAssistance() {
                 <textarea
                   aria-describedby={formErrors.purpose ? 'assistance-purpose-error' : 'assistance-purpose-hint'}
                   aria-invalid={Boolean(formErrors.purpose)}
-                  className={`mt-1.5 min-h-28 w-full rounded-lg border px-3 py-2.5 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:ring-2 ${
+                  className={`mt-1.5 min-h-28 w-full rounded-md border px-3 py-2.5 text-sm text-slate-800 outline-none placeholder:text-slate-600 focus:ring-2 ${
                     formErrors.purpose
                       ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                      : 'border-slate-300 focus:border-teal-600 focus:ring-teal-100'
+                      : 'border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]'
                   }`}
                   onChange={(event) => updateFormField('purpose', event.target.value)}
                   placeholder={t('assistance.form.purposePlaceholder')}
                   required
                   value={requestForm.purpose}
                 />
-                <span className="mt-1 block text-xs font-normal text-slate-500" id="assistance-purpose-hint">
+                <span className="mt-1 block text-xs font-normal text-slate-700" id="assistance-purpose-hint">
                   {t('assistance.form.purposeHint')}
                 </span>
                 {formErrors.purpose && (
@@ -990,23 +976,23 @@ export default function CommunityAssistance() {
                 <legend className="text-sm font-medium text-slate-700">
                   {t('assistance.form.documents')} <span className="text-rose-600">*</span>
                 </legend>
-                <p className="mt-1 text-xs text-slate-500">{t('assistance.form.documentsHint')}</p>
+                <p className="mt-1 text-xs text-slate-700">{t('assistance.form.documentsHint')}</p>
                 <div className="mt-3 grid gap-2 sm:grid-cols-3">
                   {requestDocumentOptions.map((document) => {
                     const checked = requestForm.documents.includes(document.name);
                     return (
                       <label
-                        className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 text-sm transition ${
+                        className={`flex cursor-pointer items-start gap-2.5 rounded-md border p-3 text-sm transition ${
                           checked
                             ? 'border-teal-300 bg-teal-50 text-slate-800'
-                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                            : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
                         }`}
                         key={document.name}
                       >
                         <input
                           aria-invalid={Boolean(formErrors.documents)}
                           checked={checked}
-                          className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
+                          className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-[#0F2942] focus:ring-[#0F2942]"
                           onChange={() => toggleDocument(document.name)}
                           type="checkbox"
                         />
@@ -1026,16 +1012,16 @@ export default function CommunityAssistance() {
               </fieldset>
             </div>
 
-            <div className="sticky bottom-0 flex flex-col-reverse gap-3 border-t border-slate-100 bg-white pt-4 sm:flex-row sm:justify-end">
+            <div className="sticky bottom-0 flex flex-col-reverse gap-3 border-t border-slate-300 bg-white pt-4 sm:flex-row sm:justify-end">
               <button
-                className="inline-flex h-11 items-center justify-center rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2"
+                className="inline-flex h-11 items-center justify-center rounded-md border border-slate-300 px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                 onClick={() => setIsRequestModalOpen(false)}
                 type="button"
               >
                 {t('assistance.form.cancel')}
               </button>
               <button
-                className="inline-flex h-11 items-center justify-center rounded-lg bg-navy-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-navy-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
+                className="inline-flex h-11 items-center justify-center rounded-md bg-[#0F2942] px-5 text-sm font-semibold text-white  transition hover:bg-[#173A59] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                 type="submit"
               >
                 {t('assistance.form.submit')}

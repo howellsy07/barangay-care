@@ -1,7 +1,9 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useRole } from '../context/RoleContext';
 import { useData } from '../context/DataContext';
+import PageHeader from '../components/PageHeader';
 
 const categories = [
   { value: 'All', labelKey: 'protection.filterAll' },
@@ -370,24 +372,20 @@ export default function ProtectionRecords() {
   return (
     <Fragment>
       <section className="mx-auto max-w-[1440px] space-y-6">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-          <div>
-            <p className="text-sm font-medium text-teal-700">{t('title.brandline')}</p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-              {t('title.protection')}
-            </h1>
-            <p className="mt-1 text-sm text-slate-500">{t('protection.intro')}</p>
-          </div>
-          <span className="text-xs font-medium text-slate-500">
-            {t(role === 'protection' ? 'role.protectionLabel' : 'role.staffLabel')}
-          </span>
-        </div>
+        <PageHeader
+          actionLabel={t('protection.newReferral')}
+          actionRef={referralTriggerRef}
+          icon={ShieldCheck}
+          onAction={openReferralModal}
+          subtitle={t('protection.intro')}
+          title={t('title.protection')}
+        />
 
         <div
-          className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-4 text-amber-950 shadow-sm sm:px-5"
+          className="flex gap-3 rounded-md border border-slate-300 border-l-4 border-l-[#D97706] bg-amber-50 px-4 py-4 text-amber-950 sm:px-5"
           role="note"
         >
-          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-800">
+          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-amber-100 text-amber-800">
             <Icon name="lock" />
           </span>
           <div>
@@ -398,24 +396,19 @@ export default function ProtectionRecords() {
 
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {counters.map((counter) => {
-            const tone = {
-              navy: 'bg-slate-100 text-navy-700',
-              rose: 'bg-rose-50 text-rose-700',
-              violet: 'bg-violet-50 text-violet-700',
-              teal: 'bg-teal-50 text-teal-700',
-            }[counter.tone];
+            const tone = 'bg-[#0F2942] text-white';
             return (
               <article
-                className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-4 shadow-sm"
+                className="bc-card flex items-center justify-between gap-3 px-4 py-4"
                 key={counter.key}
               >
                 <div>
-                  <p className="text-xs font-medium text-slate-500">{t(counter.key)}</p>
+                  <p className="text-xs font-medium text-slate-700">{t(counter.key)}</p>
                   <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
                     {counter.value}
                   </p>
                 </div>
-                <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${tone}`}>
+                <span className={`flex h-10 w-10 items-center justify-center rounded-md ${tone}`}>
                   <Icon name="shield" />
                 </span>
               </article>
@@ -423,32 +416,23 @@ export default function ProtectionRecords() {
           })}
         </div>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <section className="bc-card p-4 sm:p-5">
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-3 sm:flex-row">
               <label className="relative min-w-0 flex-1">
                 <span className="sr-only">{t('protection.searchLabel')}</span>
                 <Icon
                   name="search"
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600"
                 />
                 <input
-                  className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                  className="h-11 w-full rounded-md border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-800 placeholder:text-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder={t('protection.searchPlaceholder')}
                   type="search"
                   value={search}
                 />
               </label>
-              <button
-                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-navy-700 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-navy-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
-                onClick={openReferralModal}
-                ref={referralTriggerRef}
-                type="button"
-              >
-                <Icon name="plus" className="h-[18px] w-[18px]" />
-                {t('protection.newReferral')}
-              </button>
             </div>
             <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t('protection.filterLabel')}>
               {categories.map((category) => {
@@ -458,8 +442,8 @@ export default function ProtectionRecords() {
                     aria-pressed={active}
                     className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-medium transition ${
                       active
-                        ? 'border-navy-700 bg-navy-700 text-white'
-                        : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+                        ? 'border-[#0F2942] bg-[#0F2942] text-white'
+                        : 'border-slate-300 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
                     }`}
                     key={category.value}
                     onClick={() => setCategoryFilter(category.value)}
@@ -475,7 +459,7 @@ export default function ProtectionRecords() {
           {successCaseId && (
             <div
               aria-live="polite"
-              className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+              className="mt-4 flex items-center justify-between gap-3 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
               role="status"
             >
               <span>{t('protection.success', { id: successCaseId })}</span>
@@ -493,21 +477,21 @@ export default function ProtectionRecords() {
 
         <section
           aria-labelledby="protection-cases-heading"
-          className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+          className="bc-card overflow-hidden"
         >
-          <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+          <div className="flex items-center justify-between gap-3 border-b border-slate-300 px-5 py-4">
             <div>
-              <h2 id="protection-cases-heading" className="text-base font-semibold text-slate-900">
+              <h2 id="protection-cases-heading" className="text-base font-semibold text-[#0F2942]">
                 {t('protection.tableTitle')}
               </h2>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-700">
                 {t('protection.resultCount', { shown: visibleCases.length, total: cases.length })}
               </p>
             </div>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[980px] divide-y divide-slate-100 text-left">
-              <thead className="bg-slate-50/80">
+            <table className="bc-table min-w-[980px]">
+              <thead className="bg-slate-100">
                 <tr>
                   {[
                     'protection.caseId',
@@ -519,7 +503,7 @@ export default function ProtectionRecords() {
                     'protection.details',
                   ].map((key) => (
                     <th
-                      className="whitespace-nowrap px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-slate-500 first:pl-5 last:pr-5"
+                      className="whitespace-nowrap px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-slate-700 first:pl-5 last:pr-5"
                       key={key}
                       scope="col"
                     >
@@ -528,12 +512,12 @@ export default function ProtectionRecords() {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody>
                 {visibleCases.map((caseRecord) => {
                   const masked = role === 'staff' && caseRecord.isSensitive;
                   return (
-                    <tr className="align-top transition hover:bg-slate-50/70" key={caseRecord.id}>
-                      <td className="whitespace-nowrap px-4 py-4 pl-5 text-xs font-semibold text-navy-700">
+                    <tr className="align-top transition hover:bg-slate-100" key={caseRecord.id}>
+                      <td className="whitespace-nowrap px-4 py-4 pl-5 text-xs font-semibold text-[#0F2942]">
                         {caseRecord.id}
                       </td>
                       <td className="whitespace-nowrap px-4 py-4 text-sm font-medium text-slate-800">
@@ -543,22 +527,22 @@ export default function ProtectionRecords() {
                         <p className="text-sm font-medium text-slate-800">
                           {masked ? caseRecord.maskedName : caseRecord.clientName}
                         </p>
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-1 text-xs text-slate-700">
                           {masked ? t('protection.restrictedAge') : ageLabel(caseRecord.ageGroup)}
                         </p>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-4 text-sm text-slate-600">
+                      <td className="whitespace-nowrap px-4 py-4 text-sm text-slate-700">
                         {caseRecord.purok}
                       </td>
                       <td className="whitespace-nowrap px-4 py-4">
                         <StatusBadge status={caseRecord.status} t={t} />
                       </td>
-                      <td className="whitespace-nowrap px-4 py-4 text-xs text-slate-600">
+                      <td className="whitespace-nowrap px-4 py-4 text-xs text-slate-700">
                         {formatDate(caseRecord.date, lang)}
                       </td>
                       <td className="whitespace-nowrap px-4 py-4 pr-5">
                         <button
-                          className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-teal-700 hover:bg-teal-50 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                          className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-[#0F2942] hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                           onClick={(event) => {
                             lastDrawerTriggerRef.current = event.currentTarget;
                             setNoteDraft('');
@@ -575,7 +559,7 @@ export default function ProtectionRecords() {
                 })}
                 {visibleCases.length === 0 && (
                   <tr>
-                    <td className="px-5 py-12 text-center text-sm text-slate-500" colSpan={7}>
+                    <td className="px-5 py-12 text-center text-sm text-slate-700" colSpan={7}>
                       {t('protection.noCases')}
                     </td>
                   </tr>
@@ -583,7 +567,7 @@ export default function ProtectionRecords() {
               </tbody>
             </table>
           </div>
-          <div className="border-t border-slate-100 px-5 py-3 text-[11px] leading-5 text-slate-500">
+          <div className="border-t border-slate-300 px-5 py-3 text-[11px] leading-5 text-slate-700">
             {t('protection.sampleNote')}
           </div>
         </section>
@@ -600,12 +584,12 @@ export default function ProtectionRecords() {
             ref={caseDrawerRef}
             aria-labelledby="protection-drawer-title"
             aria-modal="true"
-            className="flex h-full w-full max-w-2xl flex-col overflow-y-auto border-l border-slate-200 bg-white shadow-2xl"
+            className="flex h-full w-full max-w-2xl flex-col overflow-y-auto border-l border-slate-300 bg-white "
             role="dialog"
           >
-            <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-100 bg-white px-5 py-4 sm:px-7">
+            <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-300 bg-white px-5 py-4 sm:px-7">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-teal-700">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#0F2942]">
                   {selectedCase.id}
                 </p>
                 <h2
@@ -619,7 +603,7 @@ export default function ProtectionRecords() {
               </div>
               <button
                 aria-label={t('protection.closeDetails')}
-                className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="rounded-md p-2 text-slate-700 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                 onClick={() => setSelectedCaseId(null)}
                 type="button"
               >
@@ -627,10 +611,10 @@ export default function ProtectionRecords() {
               </button>
             </div>
             <div className="space-y-6 px-5 py-5 sm:px-7">
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <div className="rounded-md border border-slate-300 bg-slate-50 p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-700">
                       {categoryLabel(selectedCase.category)}
                     </p>
                     <p className="mt-1 text-base font-semibold text-slate-900">
@@ -638,7 +622,7 @@ export default function ProtectionRecords() {
                         ? selectedCase.maskedName
                         : selectedCase.clientName}
                     </p>
-                    <p className="mt-1 text-sm text-slate-600">
+                    <p className="mt-1 text-sm text-slate-700">
                       {selectedCase.purok} ·{' '}
                       {role === 'staff' && selectedCase.isSensitive
                         ? t('protection.restrictedAge')
@@ -648,27 +632,27 @@ export default function ProtectionRecords() {
                   <StatusBadge status={selectedCase.status} t={t} />
                 </div>
                 <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-                  <span className="font-semibold text-slate-500">{t('protection.riskLevel')}</span>
+                  <span className="font-semibold text-slate-700">{t('protection.riskLevel')}</span>
                   {role === 'protection' ? (
                     <span className="rounded-full bg-rose-50 px-2.5 py-1 font-semibold text-rose-800">
                       {t(riskLevels.find((risk) => risk.value === selectedCase.risk)?.labelKey)}
                     </span>
                   ) : (
-                    <span className="rounded-full bg-slate-100 px-2.5 py-1 font-semibold text-slate-600">
+                    <span className="rounded-full bg-slate-100 px-2.5 py-1 font-semibold text-slate-700">
                       {t('protection.restrictedRisk')}
                     </span>
                   )}
-                  <span className="text-slate-400">·</span>
-                  <span className="text-slate-600">{formatDate(selectedCase.date, lang)}</span>
+                  <span className="text-slate-600">·</span>
+                  <span className="text-slate-700">{formatDate(selectedCase.date, lang)}</span>
                 </div>
               </div>
 
               <section>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
                   {t('protection.narrative')}
                 </h3>
                 {role === 'staff' && selectedCase.isSensitive ? (
-                  <div className="mt-2 flex gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
+                  <div className="mt-2 flex gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
                     <Icon name="lock" className="mt-0.5 h-5 w-5 shrink-0" />
                     <p>{t('protection.lockedNotice')}</p>
                   </div>
@@ -680,7 +664,7 @@ export default function ProtectionRecords() {
               </section>
 
               <section>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
                   {t('protection.referralTracking')}
                 </h3>
                 {role === 'protection' ? (
@@ -696,17 +680,17 @@ export default function ProtectionRecords() {
                       ))}
                     </ul>
                   ) : (
-                    <p className="mt-2 text-sm text-slate-500">{t('protection.noReferrals')}</p>
+                    <p className="mt-2 text-sm text-slate-700">{t('protection.noReferrals')}</p>
                   )
                 ) : (
-                  <p className="mt-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">
+                  <p className="mt-2 rounded-md border border-slate-300 bg-slate-50 p-3 text-sm text-slate-700">
                     {t('protection.restrictedTracking')}
                   </p>
                 )}
               </section>
 
               <section>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
                   {t('protection.interventionNotes')}
                 </h3>
                 {role === 'protection' ? (
@@ -715,28 +699,28 @@ export default function ProtectionRecords() {
                       <ul className="mt-2 space-y-3">
                         {selectedCase.notes.map((note, index) => (
                           <li
-                            className="rounded-lg border border-purple-100 bg-purple-50/70 p-3"
+                            className="rounded-md border border-purple-100 bg-purple-50/70 p-3"
                             key={`${selectedCase.id}-note-${index}`}
                           >
                             <p className="text-sm leading-6 text-slate-700">{noteText(note)}</p>
-                            <p className="mt-1 text-[11px] text-slate-500">{formatDate(note.date, lang)}</p>
+                            <p className="mt-1 text-[11px] text-slate-700">{formatDate(note.date, lang)}</p>
                           </li>
                         ))}
                       </ul>
                     ) : (
-                      <p className="mt-2 text-sm text-slate-500">{t('protection.noNotes')}</p>
+                      <p className="mt-2 text-sm text-slate-700">{t('protection.noNotes')}</p>
                     )}
                     <label className="mt-4 block text-sm font-medium text-slate-700">
                       {t('protection.addNoteLabel')}
                       <textarea
-                        className="mt-1.5 min-h-24 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                        className="mt-1.5 min-h-24 w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 placeholder:text-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                         onChange={(event) => setNoteDraft(event.target.value)}
                         placeholder={t('protection.notePlaceholder')}
                         value={noteDraft}
                       />
                     </label>
                     <button
-                      className="mt-2 inline-flex h-10 items-center justify-center rounded-lg bg-navy-700 px-4 text-sm font-semibold text-white transition hover:bg-navy-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="mt-2 inline-flex h-10 items-center justify-center rounded-md bg-[#0F2942] px-4 text-sm font-semibold text-white transition hover:bg-[#173A59] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942] disabled:cursor-not-allowed disabled:opacity-50"
                       disabled={!noteDraft.trim()}
                       onClick={addConfidentialNote}
                       type="button"
@@ -745,7 +729,7 @@ export default function ProtectionRecords() {
                     </button>
                   </>
                 ) : (
-                  <div className="mt-2 flex gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
+                  <div className="mt-2 flex gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
                     <Icon name="lock" className="mt-0.5 h-5 w-5 shrink-0" />
                     <p>{t('protection.lockedNotice')}</p>
                   </div>
@@ -756,7 +740,7 @@ export default function ProtectionRecords() {
                 <label className="block text-sm font-medium text-slate-700">
                   {t('protection.updateStatus')}
                   <select
-                    className="mt-1.5 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                    className="mt-1.5 h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                     onChange={(event) => updateCaseStatus(selectedCase.id, event.target.value)}
                     value={selectedCase.status}
                   >
@@ -785,24 +769,24 @@ export default function ProtectionRecords() {
             aria-labelledby="protection-referral-title"
             aria-describedby="protection-referral-description"
             aria-modal="true"
-            className="max-h-[calc(100vh-1.5rem)] w-full max-w-3xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl sm:max-h-[calc(100vh-3rem)]"
+            className="max-h-[calc(100vh-1.5rem)] w-full max-w-3xl overflow-y-auto rounded-lg border border-slate-300 bg-white  sm:max-h-[calc(100vh-3rem)]"
             role="dialog"
           >
-            <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-100 bg-white px-5 py-4 sm:px-7">
+            <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-300 bg-white px-5 py-4 sm:px-7">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-teal-700">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#0F2942]">
                   {t('protection.confidentiality')}
                 </p>
-                <h2 id="protection-referral-title" className="mt-1 text-lg font-bold text-slate-900">
+                <h2 id="protection-referral-title" className="mt-1 text-lg font-bold text-[#0F2942]">
                   {t('protection.referralTitle')}
                 </h2>
-                <p id="protection-referral-description" className="mt-1 text-sm text-slate-500">
+                <p id="protection-referral-description" className="mt-1 text-sm text-slate-700">
                   {t('protection.referralDescription')}
                 </p>
               </div>
               <button
                 aria-label={t('protection.closeReferral')}
-                className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="rounded-md p-2 text-slate-700 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                 onClick={() => setIsReferralModalOpen(false)}
                 type="button"
               >
@@ -817,10 +801,10 @@ export default function ProtectionRecords() {
                   <select
                     aria-describedby={formErrors.category ? 'protection-category-error' : undefined}
                     aria-invalid={Boolean(formErrors.category)}
-                    className={`mt-1.5 h-11 w-full rounded-lg border bg-white px-3 text-sm outline-none focus:ring-2 ${
+                    className={`mt-1.5 h-11 w-full rounded-md border bg-white px-3 text-sm outline-none focus:ring-2 ${
                       formErrors.category
                         ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                        : 'border-slate-300 text-slate-800 focus:border-teal-600 focus:ring-teal-100'
+                        : 'border-slate-300 text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]'
                     }`}
                     onChange={(event) => updateFormField('category', event.target.value)}
                     ref={firstReferralFieldRef}
@@ -847,10 +831,10 @@ export default function ProtectionRecords() {
                     aria-describedby={formErrors.clientName ? 'protection-client-error' : undefined}
                     aria-invalid={Boolean(formErrors.clientName)}
                     autoComplete="name"
-                    className={`mt-1.5 h-11 w-full rounded-lg border bg-white px-3 text-sm text-slate-800 outline-none focus:ring-2 ${
+                    className={`mt-1.5 h-11 w-full rounded-md border bg-white px-3 text-sm text-slate-800 outline-none focus:ring-2 ${
                       formErrors.clientName
                         ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                        : 'border-slate-300 focus:border-teal-600 focus:ring-teal-100'
+                        : 'border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]'
                     }`}
                     minLength={3}
                     onChange={(event) => updateFormField('clientName', event.target.value)}
@@ -869,10 +853,10 @@ export default function ProtectionRecords() {
                   <select
                     aria-describedby={formErrors.ageGroup ? 'protection-age-error' : undefined}
                     aria-invalid={Boolean(formErrors.ageGroup)}
-                    className={`mt-1.5 h-11 w-full rounded-lg border bg-white px-3 text-sm outline-none focus:ring-2 ${
+                    className={`mt-1.5 h-11 w-full rounded-md border bg-white px-3 text-sm outline-none focus:ring-2 ${
                       formErrors.ageGroup
                         ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                        : 'border-slate-300 text-slate-800 focus:border-teal-600 focus:ring-teal-100'
+                        : 'border-slate-300 text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]'
                     }`}
                     onChange={(event) => updateFormField('ageGroup', event.target.value)}
                     required
@@ -897,10 +881,10 @@ export default function ProtectionRecords() {
                   <select
                     aria-describedby={formErrors.purok ? 'protection-purok-error' : undefined}
                     aria-invalid={Boolean(formErrors.purok)}
-                    className={`mt-1.5 h-11 w-full rounded-lg border bg-white px-3 text-sm outline-none focus:ring-2 ${
+                    className={`mt-1.5 h-11 w-full rounded-md border bg-white px-3 text-sm outline-none focus:ring-2 ${
                       formErrors.purok
                         ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                        : 'border-slate-300 text-slate-800 focus:border-teal-600 focus:ring-teal-100'
+                        : 'border-slate-300 text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]'
                     }`}
                     onChange={(event) => updateFormField('purok', event.target.value)}
                     required
@@ -924,10 +908,10 @@ export default function ProtectionRecords() {
                     aria-describedby={formErrors.contact ? 'protection-contact-error' : 'protection-contact-hint'}
                     aria-invalid={Boolean(formErrors.contact)}
                     autoComplete="tel"
-                    className={`mt-1.5 h-11 w-full rounded-lg border bg-white px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:ring-2 ${
+                    className={`mt-1.5 h-11 w-full rounded-md border bg-white px-3 text-sm text-slate-800 outline-none placeholder:text-slate-600 focus:ring-2 ${
                       formErrors.contact
                         ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                        : 'border-slate-300 focus:border-teal-600 focus:ring-teal-100'
+                        : 'border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]'
                     }`}
                     inputMode="numeric"
                     maxLength={11}
@@ -938,7 +922,7 @@ export default function ProtectionRecords() {
                     type="tel"
                     value={referralForm.contact}
                   />
-                  <span className="mt-1 block text-xs font-normal text-slate-500" id="protection-contact-hint">
+                  <span className="mt-1 block text-xs font-normal text-slate-700" id="protection-contact-hint">
                     {t('protection.formContactHint')}
                   </span>
                   {formErrors.contact && (
@@ -953,10 +937,10 @@ export default function ProtectionRecords() {
                   <select
                     aria-describedby={formErrors.risk ? 'protection-risk-error' : undefined}
                     aria-invalid={Boolean(formErrors.risk)}
-                    className={`mt-1.5 h-11 w-full rounded-lg border bg-white px-3 text-sm outline-none focus:ring-2 ${
+                    className={`mt-1.5 h-11 w-full rounded-md border bg-white px-3 text-sm outline-none focus:ring-2 ${
                       formErrors.risk
                         ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                        : 'border-slate-300 text-slate-800 focus:border-teal-600 focus:ring-teal-100'
+                        : 'border-slate-300 text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]'
                     }`}
                     onChange={(event) => updateFormField('risk', event.target.value)}
                     required
@@ -980,22 +964,22 @@ export default function ProtectionRecords() {
                   <legend className="text-sm font-medium text-slate-700">
                     {t('protection.formReferrals')}
                   </legend>
-                  <p className="mt-1 text-xs text-slate-500">{t('protection.formReferralsHint')}</p>
+                  <p className="mt-1 text-xs text-slate-700">{t('protection.formReferralsHint')}</p>
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
                     {referralOptions.map((option) => {
                       const checked = referralForm.referrals.includes(option.value);
                       return (
                         <label
-                          className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 text-sm transition ${
+                          className={`flex cursor-pointer items-start gap-2.5 rounded-md border p-3 text-sm transition ${
                             checked
                               ? 'border-teal-300 bg-teal-50 text-slate-800'
-                              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                              : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
                           }`}
                           key={option.value}
                         >
                           <input
                             checked={checked}
-                            className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
+                            className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-[#0F2942] focus:ring-[#0F2942]"
                             onChange={() => toggleReferral(option.value)}
                             type="checkbox"
                           />
@@ -1011,17 +995,17 @@ export default function ProtectionRecords() {
                   <textarea
                     aria-describedby={formErrors.summary ? 'protection-summary-error' : 'protection-summary-hint'}
                     aria-invalid={Boolean(formErrors.summary)}
-                    className={`mt-1.5 min-h-28 w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:ring-2 ${
+                    className={`mt-1.5 min-h-28 w-full rounded-md border bg-white px-3 py-2.5 text-sm text-slate-800 outline-none placeholder:text-slate-600 focus:ring-2 ${
                       formErrors.summary
                         ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                        : 'border-slate-300 focus:border-teal-600 focus:ring-teal-100'
+                        : 'border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]'
                     }`}
                     onChange={(event) => updateFormField('summary', event.target.value)}
                     placeholder={t('protection.formSummaryPlaceholder')}
                     required
                     value={referralForm.summary}
                   />
-                  <span className="mt-1 block text-xs font-normal text-slate-500" id="protection-summary-hint">
+                  <span className="mt-1 block text-xs font-normal text-slate-700" id="protection-summary-hint">
                     {t('protection.formSummaryHint')}
                   </span>
                   {formErrors.summary && (
@@ -1032,16 +1016,16 @@ export default function ProtectionRecords() {
                 </label>
               </div>
 
-              <div className="sticky bottom-0 flex flex-col-reverse gap-3 border-t border-slate-100 bg-white pt-4 sm:flex-row sm:justify-end">
+              <div className="sticky bottom-0 flex flex-col-reverse gap-3 border-t border-slate-300 bg-white pt-4 sm:flex-row sm:justify-end">
                 <button
-                  className="inline-flex h-11 items-center justify-center rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2"
+                  className="inline-flex h-11 items-center justify-center rounded-md border border-slate-300 px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                   onClick={() => setIsReferralModalOpen(false)}
                   type="button"
                 >
                   {t('protection.cancel')}
                 </button>
                 <button
-                  className="inline-flex h-11 items-center justify-center rounded-lg bg-navy-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-navy-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
+                  className="inline-flex h-11 items-center justify-center rounded-md bg-[#0F2942] px-5 text-sm font-semibold text-white  transition hover:bg-[#173A59] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                   type="submit"
                 >
                   {t('protection.submit')}
