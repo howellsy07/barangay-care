@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 
 const statuses = [
   'Logged',
@@ -11,13 +12,13 @@ const statuses = [
 const filters = ['All', ...statuses];
 
 const incidentCategories = [
-  'Noise Disturbance',
-  'Property / Boundary Dispute',
-  'Unpaid Debt / Financial Dispute',
-  'Minor Physical Injury',
-  'Malicious Mischief',
-  'Domestic / Family Dispute',
-  'Other',
+  { value: 'category.noise', labelKey: 'category.noise' },
+  { value: 'category.property', labelKey: 'category.property' },
+  { value: 'category.debt', labelKey: 'category.debt' },
+  { value: 'category.injury', labelKey: 'category.injury' },
+  { value: 'category.mischief', labelKey: 'category.mischief' },
+  { value: 'category.domestic', labelKey: 'category.domestic' },
+  { value: 'category.other', labelKey: 'category.other' },
 ];
 
 const puroks = Array.from({ length: 7 }, (_, index) => `Purok ${index + 1}`);
@@ -149,6 +150,53 @@ const statusStyles = {
   'CFA Issued': 'bg-amber-50 text-amber-800 ring-amber-200',
 };
 
+const statusTranslationKeys = {
+  Logged: 'status.logged',
+  'Lupon Mediation': 'status.lupon',
+  'Pangkat Conciliation': 'status.pangkat',
+  Settled: 'status.settled',
+  'CFA Issued': 'status.cfa',
+};
+
+const incidentTypeTranslationKeys = {
+  'Property boundary dispute': 'incident.typeProperty',
+  'Noise disturbance': 'incident.typeNoise',
+  'Unpaid personal debt': 'incident.typeDebt',
+  'Minor physical injury': 'incident.typeInjury',
+  'Malicious mischief': 'incident.typeMischief',
+  'Obstruction of shared access': 'incident.typeAccess',
+};
+
+const incidentSummaryTranslationKeys = {
+  'Fence placement along a shared residential lot boundary.': 'incident.summaryProperty',
+  'Repeated late-night noise reported by nearby residents.': 'incident.summaryNoise',
+  'Request for mediation regarding an outstanding personal loan.': 'incident.summaryDebt',
+  'Neighbor dispute resulting in a reported minor injury.': 'incident.summaryInjury',
+  'Damage to a garden gate reported after a neighborhood dispute.': 'incident.summaryMischief',
+  'Concern about items restricting access to a shared pathway.': 'incident.summaryAccess',
+};
+
+const locationTranslationKeys = {
+  'Maharlika Street': 'incident.locationMaharlika',
+  'Sampaguita Lane': 'incident.locationSampaguita',
+  'Rizal Avenue': 'incident.locationRizal',
+  'Near the community court': 'incident.locationCourt',
+  'Acacia Road': 'incident.locationAcacia',
+  'Ilaya Street': 'incident.locationIlaya',
+};
+
+function translateIncidentType(type, t) {
+  return t(incidentTypeTranslationKeys[type] || type);
+}
+
+function translateIncidentSummary(summary, t) {
+  return t(incidentSummaryTranslationKeys[summary] || summary);
+}
+
+function translateLocation(location, t) {
+  return t(locationTranslationKeys[location] || location);
+}
+
 function Icon({ name, className = 'h-5 w-5' }) {
   const paths = {
     cases: (
@@ -201,17 +249,18 @@ function Icon({ name, className = 'h-5 w-5' }) {
   );
 }
 
-function StatusBadge({ status }) {
+function StatusBadge({ status, t }) {
   return (
     <span
       className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset ${statusStyles[status]}`}
     >
-      {status}
+      {t(statusTranslationKeys[status])}
     </span>
   );
 }
 
 export default function IncidentReporting() {
+  const { lang, t } = useLanguage();
   const [cases, setCases] = useState(initialCases);
   const [search, setSearch] = useState('');
   const [activeFilter, setActiveFilter] = useState('All');
@@ -315,20 +364,20 @@ export default function IncidentReporting() {
 
   function validateIncidentForm() {
     const errors = {};
-    if (!incidentForm.category) errors.category = 'Select an incident category.';
+    if (!incidentForm.category) errors.category = 'incident.validation.category';
     if (incidentForm.complainant.trim().length < 3) {
-      errors.complainant = 'Enter a name with at least 3 characters.';
+      errors.complainant = 'incident.validation.complainant';
     }
     if (!/^09\d{9}$/.test(incidentForm.contact.trim())) {
-      errors.contact = 'Enter an 11-digit Philippine mobile number starting with 09.';
+      errors.contact = 'incident.validation.contact';
     }
     if (incidentForm.respondent.trim().length < 3) {
-      errors.respondent = 'Enter a name with at least 3 characters.';
+      errors.respondent = 'incident.validation.respondent';
     }
-    if (!incidentForm.purok) errors.purok = 'Select a purok.';
-    if (!incidentForm.incidentDateTime) errors.incidentDateTime = 'Select the incident date and time.';
+    if (!incidentForm.purok) errors.purok = 'incident.validation.purok';
+    if (!incidentForm.incidentDateTime) errors.incidentDateTime = 'incident.validation.dateTime';
     if (incidentForm.narrative.trim().length < 15) {
-      errors.narrative = 'Enter at least 15 characters describing the incident.';
+      errors.narrative = 'incident.validation.narrative';
     }
     return errors;
   }
@@ -345,16 +394,12 @@ export default function IncidentReporting() {
     }, 0);
     const currentYear = new Date().getFullYear();
     const id = `BLT-${currentYear}-${String(maxSequence + 1).padStart(3, '0')}`;
-    const filedDate = new Intl.DateTimeFormat('en-PH', {
+    const locale = lang === 'tl' ? 'fil-PH' : 'en-PH';
+    const filedDate = new Intl.DateTimeFormat(locale, {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
     }).format(new Date());
-    const incidentDate = new Date(incidentForm.incidentDateTime);
-    const incidentDateLabel = new Intl.DateTimeFormat('en-PH', {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    }).format(incidentDate);
     const newIncident = {
       id,
       type: incidentForm.category,
@@ -362,11 +407,13 @@ export default function IncidentReporting() {
       complainant: incidentForm.complainant.trim(),
       respondent: incidentForm.respondent.trim(),
       purok: incidentForm.purok,
-      location: incidentForm.location.trim() || 'Not specified',
+      location: incidentForm.location.trim() || 'incident.notSpecified',
       dateFiled: filedDate,
-      hearing: 'To be scheduled',
+      hearing: 'incident.toBeScheduled',
       status: 'Logged',
-      narrative: `${incidentForm.narrative.trim()} Incident date and time: ${incidentDateLabel}. Complainant contact: ${incidentForm.contact.trim()}.`,
+      narrative: incidentForm.narrative.trim(),
+      incidentDateTime: incidentForm.incidentDateTime,
+      contact: incidentForm.contact.trim(),
       luponOfficer: incidentForm.officer,
     };
 
@@ -374,7 +421,7 @@ export default function IncidentReporting() {
     setActiveFilter('All');
     setSearch('');
     setExpandedCaseId(null);
-    setSuccessMessage(`Incident logged successfully. Blotter ID: ${id}`);
+    setSuccessMessage(id);
     setIsIncidentModalOpen(false);
   }
 
@@ -382,29 +429,29 @@ export default function IncidentReporting() {
     <section className="mx-auto max-w-[1440px] space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
-          <p className="text-sm font-medium text-teal-700">BarangayCare · I.H.E.L.P. Protection</p>
+          <p className="text-sm font-medium text-teal-700">{t('title.brandline')}</p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-            Incident Reporting
+            {t('title.incidents')}
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Record and track barangay blotter concerns and conciliation proceedings.
-          </p>
+          <p className="mt-1 text-sm text-slate-500">{t('incident.pageIntro')}</p>
         </div>
-        <span className="text-xs font-medium text-slate-500">Barangay Blotter · 2026</span>
+        <span className="text-xs font-medium text-slate-500">
+          {t('incident.blotterYear', { year: new Date().getFullYear() })}
+        </span>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
-          { label: 'Total Blotter Entries', value: counts.total, icon: 'cases', tone: 'slate' },
-          { label: 'For Lupon Mediation', value: counts.lupon, icon: 'mediation', tone: 'blue' },
+          { labelKey: 'incident.totalEntries', value: counts.total, icon: 'cases', tone: 'slate' },
+          { labelKey: 'incident.forLupon', value: counts.lupon, icon: 'mediation', tone: 'blue' },
           {
-            label: 'Pangkat Conciliation',
+            labelKey: 'incident.pangkatConciliation',
             value: counts.pangkat,
             icon: 'pangkat',
             tone: 'violet',
           },
           {
-            label: 'Settled / CFA Issued',
+            labelKey: 'incident.settledCfa',
             value: counts.settled,
             icon: 'settled',
             tone: 'teal',
@@ -419,10 +466,10 @@ export default function IncidentReporting() {
           return (
             <article
               className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-4 shadow-sm"
-              key={counter.label}
+              key={counter.labelKey}
             >
               <div>
-                <p className="text-xs font-medium text-slate-500">{counter.label}</p>
+                <p className="text-xs font-medium text-slate-500">{t(counter.labelKey)}</p>
                 <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
                   {counter.value}
                 </p>
@@ -439,7 +486,7 @@ export default function IncidentReporting() {
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-3 sm:flex-row">
             <label className="relative min-w-0 flex-1">
-              <span className="sr-only">Search blotter cases</span>
+              <span className="sr-only">{t('incident.searchLabel')}</span>
               <Icon
                 name="search"
                 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
@@ -447,7 +494,7 @@ export default function IncidentReporting() {
               <input
                 className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search case #, complainant, respondent, or purok"
+                placeholder={t('incident.searchPlaceholder')}
                 type="search"
                 value={search}
               />
@@ -459,11 +506,11 @@ export default function IncidentReporting() {
               type="button"
             >
               <Icon name="plus" className="h-[18px] w-[18px]" />
-              Log New Incident
+              {t('incident.newButton')}
             </button>
           </div>
 
-          <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by status">
+          <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t('incident.filterLabel')}>
             {filters.map((filter) => {
               const active = activeFilter === filter;
               return (
@@ -478,7 +525,7 @@ export default function IncidentReporting() {
                   onClick={() => setActiveFilter(filter)}
                   type="button"
                 >
-                  {filter}
+                  {filter === 'All' ? t('status.all') : t(statusTranslationKeys[filter])}
                 </button>
               );
             })}
@@ -491,9 +538,9 @@ export default function IncidentReporting() {
             className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
             role="status"
           >
-            <span>{successMessage}</span>
+            <span>{t('incident.success', { id: successMessage })}</span>
             <button
-              aria-label="Dismiss success message"
+              aria-label={t('incident.dismissSuccess')}
               className="shrink-0 rounded p-1 hover:bg-emerald-100"
               onClick={() => setSuccessMessage('')}
               type="button"
@@ -522,17 +569,17 @@ export default function IncidentReporting() {
             <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-100 bg-white px-5 py-4 sm:px-7">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-teal-700">
-                  Barangay Blotter
+                      {t('incident.modalEyebrow')}
                 </p>
                 <h2 id="incident-modal-title" className="mt-1 text-lg font-bold text-slate-900">
-                  Log New Incident
+                      {t('incident.modalTitle')}
                 </h2>
                 <p className="mt-1 text-sm text-slate-500" id="incident-modal-description">
-                  Enter the incident details to create a blotter record.
+                      {t('incident.modalIntro')}
                 </p>
               </div>
               <button
-                aria-label="Close incident form"
+                    aria-label={t('incident.closeForm')}
                 className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
                 onClick={() => setIsIncidentModalOpen(false)}
                 type="button"
@@ -544,7 +591,7 @@ export default function IncidentReporting() {
             <form className="space-y-5 px-5 py-5 sm:px-7 sm:py-6" noValidate onSubmit={handleIncidentSubmit}>
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="text-sm font-medium text-slate-700">
-                  Incident Category <span className="text-rose-600">*</span>
+                  {t('incident.categoryLabel')} <span className="text-rose-600">*</span>
                   <select
                     aria-describedby={formErrors.category ? 'incident-category-error' : undefined}
                     aria-invalid={Boolean(formErrors.category)}
@@ -558,22 +605,22 @@ export default function IncidentReporting() {
                     required
                     value={incidentForm.category}
                   >
-                    <option value="">Select category</option>
+                    <option value="">{t('incident.selectCategory')}</option>
                     {incidentCategories.map((category) => (
-                      <option key={category} value={category}>
-                        {category}
+                      <option key={category.value} value={category.value}>
+                        {t(category.labelKey)}
                       </option>
                     ))}
                   </select>
                   {formErrors.category && (
                     <span className="mt-1 block text-xs font-normal text-rose-700" id="incident-category-error">
-                      {formErrors.category}
+                      {t(formErrors.category)}
                     </span>
                   )}
                 </label>
 
                 <label className="text-sm font-medium text-slate-700">
-                  Assigned Lupon / Desk Officer
+                  {t('incident.officerLabel')}
                   <select
                     className="mt-1.5 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
                     onChange={(event) => updateFormField('officer', event.target.value)}
@@ -588,7 +635,7 @@ export default function IncidentReporting() {
                 </label>
 
                 <label className="text-sm font-medium text-slate-700">
-                  Complainant Full Name <span className="text-rose-600">*</span>
+                  {t('incident.complainantLabel')} <span className="text-rose-600">*</span>
                   <input
                     aria-describedby={formErrors.complainant ? 'complainant-error' : undefined}
                     aria-invalid={Boolean(formErrors.complainant)}
@@ -605,13 +652,13 @@ export default function IncidentReporting() {
                   />
                   {formErrors.complainant && (
                     <span className="mt-1 block text-xs font-normal text-rose-700" id="complainant-error">
-                      {formErrors.complainant}
+                      {t(formErrors.complainant)}
                     </span>
                   )}
                 </label>
 
                 <label className="text-sm font-medium text-slate-700">
-                  Complainant Contact Number <span className="text-rose-600">*</span>
+                  {t('incident.contactLabel')} <span className="text-rose-600">*</span>
                   <input
                     aria-describedby={formErrors.contact ? 'contact-error' : 'contact-hint'}
                     aria-invalid={Boolean(formErrors.contact)}
@@ -632,17 +679,17 @@ export default function IncidentReporting() {
                   />
                   {formErrors.contact ? (
                     <span className="mt-1 block text-xs font-normal text-rose-700" id="contact-error">
-                      {formErrors.contact}
+                      {t(formErrors.contact)}
                     </span>
                   ) : (
                     <span className="mt-1 block text-xs font-normal text-slate-500" id="contact-hint">
-                      11 digits, starting with 09
+                      {t('incident.contactHint')}
                     </span>
                   )}
                 </label>
 
                 <label className="text-sm font-medium text-slate-700">
-                  Respondent Full Name <span className="text-rose-600">*</span>
+                  {t('incident.respondentLabel')} <span className="text-rose-600">*</span>
                   <input
                     aria-describedby={formErrors.respondent ? 'respondent-error' : undefined}
                     aria-invalid={Boolean(formErrors.respondent)}
@@ -658,13 +705,13 @@ export default function IncidentReporting() {
                   />
                   {formErrors.respondent && (
                     <span className="mt-1 block text-xs font-normal text-rose-700" id="respondent-error">
-                      {formErrors.respondent}
+                      {t(formErrors.respondent)}
                     </span>
                   )}
                 </label>
 
                 <label className="text-sm font-medium text-slate-700">
-                  Purok <span className="text-rose-600">*</span>
+                  {t('incident.purokLabel')} <span className="text-rose-600">*</span>
                   <select
                     aria-describedby={formErrors.purok ? 'purok-error' : undefined}
                     aria-invalid={Boolean(formErrors.purok)}
@@ -677,7 +724,7 @@ export default function IncidentReporting() {
                     required
                     value={incidentForm.purok}
                   >
-                    <option value="">Select purok</option>
+                    <option value="">{t('incident.selectPurok')}</option>
                     {puroks.map((purok) => (
                       <option key={purok} value={purok}>
                         {purok}
@@ -686,23 +733,23 @@ export default function IncidentReporting() {
                   </select>
                   {formErrors.purok && (
                     <span className="mt-1 block text-xs font-normal text-rose-700" id="purok-error">
-                      {formErrors.purok}
+                      {t(formErrors.purok)}
                     </span>
                   )}
                 </label>
 
                 <label className="text-sm font-medium text-slate-700">
-                  Specific Street / Landmark
+                  {t('incident.streetLabel')}
                   <input
                     className="mt-1.5 h-11 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
                     onChange={(event) => updateFormField('location', event.target.value)}
-                    placeholder="Optional"
+                    placeholder={t('incident.optional')}
                     value={incidentForm.location}
                   />
                 </label>
 
                 <label className="text-sm font-medium text-slate-700 sm:col-span-2">
-                  Date &amp; Time of Incident <span className="text-rose-600">*</span>
+                  {t('incident.dateTimeLabel')} <span className="text-rose-600">*</span>
                   <input
                     aria-describedby={formErrors.incidentDateTime ? 'incident-datetime-error' : undefined}
                     aria-invalid={Boolean(formErrors.incidentDateTime)}
@@ -718,13 +765,13 @@ export default function IncidentReporting() {
                   />
                   {formErrors.incidentDateTime && (
                     <span className="mt-1 block text-xs font-normal text-rose-700" id="incident-datetime-error">
-                      {formErrors.incidentDateTime}
+                      {t(formErrors.incidentDateTime)}
                     </span>
                   )}
                 </label>
 
                 <label className="text-sm font-medium text-slate-700 sm:col-span-2">
-                  Incident Narrative / Summary <span className="text-rose-600">*</span>
+                  {t('incident.narrativeLabel')} <span className="text-rose-600">*</span>
                   <textarea
                     aria-describedby={formErrors.narrative ? 'narrative-error' : 'narrative-hint'}
                     aria-invalid={Boolean(formErrors.narrative)}
@@ -735,17 +782,17 @@ export default function IncidentReporting() {
                     }`}
                     onChange={(event) => updateFormField('narrative', event.target.value)}
                     minLength={15}
-                    placeholder="Briefly describe what happened and any relevant details."
+                    placeholder={t('incident.narrativePlaceholder')}
                     required
                     value={incidentForm.narrative}
                   />
                   {formErrors.narrative ? (
                     <span className="mt-1 block text-xs font-normal text-rose-700" id="narrative-error">
-                      {formErrors.narrative}
+                      {t(formErrors.narrative)}
                     </span>
                   ) : (
                     <span className="mt-1 block text-xs font-normal text-slate-500" id="narrative-hint">
-                      Minimum 15 characters.
+                      {t('incident.narrativeHint')}
                     </span>
                   )}
                 </label>
@@ -757,14 +804,14 @@ export default function IncidentReporting() {
                   onClick={() => setIsIncidentModalOpen(false)}
                   type="button"
                 >
-                  Cancel
+                  {t('incident.cancel')}
                 </button>
                 <button
                   className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-navy-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-navy-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
                   type="submit"
                 >
                   <Icon name="plus" className="h-4 w-4" />
-                  Save Blotter Entry
+                  {t('incident.submit')}
                 </button>
               </div>
             </form>
@@ -779,10 +826,10 @@ export default function IncidentReporting() {
         <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
           <div>
             <h2 id="blotter-heading" className="text-base font-semibold text-slate-900">
-              Barangay Blotter
+            {t('incident.blotterTitle')}
             </h2>
             <p className="mt-1 text-xs text-slate-500">
-              Sample entries · {filteredCases.length} of {cases.length} cases
+            {t('incident.sampleCount', { shown: filteredCases.length, total: cases.length })}
             </p>
           </div>
         </div>
@@ -791,20 +838,20 @@ export default function IncidentReporting() {
             <thead className="bg-slate-50/80">
               <tr>
                 {[
-                  'Blotter ID',
-                  'Incident Type & Summary',
-                  'Complainant vs. Respondent',
-                  'Purok / Location',
-                  'Date Filed & Hearing',
-                  'Status',
-                  'Details',
+                  'incident.id',
+                  'incident.typeSummary',
+                  'incident.parties',
+                  'incident.location',
+                  'incident.dateHearing',
+                  'dashboard.status',
+                  'incident.details',
                 ].map((heading) => (
                   <th
                     className="whitespace-nowrap px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-slate-500 first:pl-5 last:pr-5"
                     key={heading}
                     scope="col"
                   >
-                    {heading}
+                    {t(heading)}
                   </th>
                 ))}
               </tr>
@@ -819,26 +866,39 @@ export default function IncidentReporting() {
                         {incident.id}
                       </td>
                       <td className="max-w-[240px] px-4 py-4">
-                        <p className="text-sm font-semibold text-slate-800">{incident.type}</p>
-                        <p className="mt-1 text-xs leading-5 text-slate-500">{incident.summary}</p>
+                        <p className="text-sm font-semibold text-slate-800">
+                          {translateIncidentType(incident.type, t)}
+                        </p>
+                        <p className="mt-1 text-xs leading-5 text-slate-500">
+                          {translateIncidentSummary(incident.summary, t)}
+                        </p>
                       </td>
                       <td className="whitespace-nowrap px-4 py-4">
                         <p className="text-xs font-medium text-slate-800">{incident.complainant}</p>
                         <p className="my-1 text-[10px] font-medium uppercase tracking-wide text-slate-400">
-                          vs.
+                          {t('incident.vs')}
                         </p>
                         <p className="text-xs text-slate-600">{incident.respondent}</p>
                       </td>
                       <td className="whitespace-nowrap px-4 py-4">
                         <p className="text-xs font-medium text-slate-700">{incident.purok}</p>
-                        <p className="mt-1 text-xs text-slate-500">{incident.location}</p>
+                        <p className="mt-1 text-xs text-slate-500">
+                          {translateLocation(incident.location, t)}
+                        </p>
                       </td>
                       <td className="whitespace-nowrap px-4 py-4">
                         <p className="text-xs font-medium text-slate-700">{incident.dateFiled}</p>
-                        <p className="mt-1 text-xs text-slate-500">{incident.hearing}</p>
+                        <p className="mt-1 text-xs text-slate-500">
+                          {incident.hearing.startsWith('No agreement')
+                            ? incident.hearing.replace(
+                                'No agreement',
+                                t('incident.hearingNoAgreement'),
+                              )
+                            : t(incident.hearing)}
+                        </p>
                       </td>
                       <td className="whitespace-nowrap px-4 py-4">
-                        <StatusBadge status={incident.status} />
+                        <StatusBadge status={incident.status} t={t} />
                       </td>
                       <td className="whitespace-nowrap px-4 py-4 pr-5">
                         <button
@@ -850,7 +910,7 @@ export default function IncidentReporting() {
                           }
                           type="button"
                         >
-                          {isExpanded ? 'Hide Details' : 'View Details'}
+                          {isExpanded ? t('incident.hideDetails') : t('incident.viewDetails')}
                           <Icon
                             name="chevron"
                             className={`h-3.5 w-3.5 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
@@ -864,20 +924,39 @@ export default function IncidentReporting() {
                           <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
                             <div>
                               <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                                Incident Narrative
+                                {t('incident.narrative')}
                               </h3>
                               <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-700">
                                 {incident.narrative}
                               </p>
+                              {incident.incidentDateTime && (
+                                <p className="mt-3 text-xs text-slate-500">
+                                  {t('incident.incidentDate')}{' '}
+                                  <span className="font-medium text-slate-700">
+                                    {new Intl.DateTimeFormat(lang === 'tl' ? 'fil-PH' : 'en-PH', {
+                                      dateStyle: 'medium',
+                                      timeStyle: 'short',
+                                    }).format(new Date(incident.incidentDateTime))}
+                                  </span>
+                                </p>
+                              )}
+                              {incident.contact && (
+                                <p className="mt-2 text-xs text-slate-500">
+                                  {t('incident.complainantContact')}{' '}
+                                  <span className="font-medium text-slate-700">
+                                    {incident.contact}
+                                  </span>
+                                </p>
+                              )}
                               <p className="mt-4 text-xs text-slate-500">
-                                Assigned Lupon Officer:{' '}
+                                {t('incident.assignedOfficer')}{' '}
                                 <span className="font-semibold text-slate-700">
                                   {incident.luponOfficer}
                                 </span>
                               </p>
                             </div>
                             <label className="text-xs font-semibold text-slate-600">
-                              Update case status
+                              {t('incident.updateStatus')}
                               <select
                                 className="mt-2 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
                                 onChange={(event) => updateStatus(incident.id, event.target.value)}
@@ -885,7 +964,7 @@ export default function IncidentReporting() {
                               >
                                 {statuses.map((status) => (
                                   <option key={status} value={status}>
-                                    {status}
+                                    {t(statusTranslationKeys[status])}
                                   </option>
                                 ))}
                               </select>
@@ -900,7 +979,7 @@ export default function IncidentReporting() {
               {filteredCases.length === 0 && (
                 <tr>
                   <td className="px-5 py-12 text-center text-sm text-slate-500" colSpan={7}>
-                    No blotter cases match your search and status filter.
+                    {t('incident.noMatches')}
                   </td>
                 </tr>
               )}
@@ -908,8 +987,7 @@ export default function IncidentReporting() {
           </table>
         </div>
         <div className="border-t border-slate-100 px-5 py-3 text-[11px] leading-5 text-slate-500">
-          Sample records use fictional names for demonstration. Handle actual blotter records in
-          accordance with barangay privacy and case-handling procedures.
+          {t('incident.sampleNote')}
         </div>
       </section>
     </section>

@@ -1,31 +1,33 @@
 import { useState } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 
 const metrics = [
   {
-    label: 'Pending Assistance Requests',
+    labelKey: 'dashboard.pendingAssistance',
     value: '14',
-    detail: 'Medical, financial, and clearance',
+    detailKey: 'dashboard.assistanceDetail',
     icon: 'assistance',
     tone: 'teal',
   },
   {
-    label: 'Open Blotter Incidents',
+    labelKey: 'dashboard.openBlotter',
     value: '6',
-    detail: '2 scheduled for mediation',
+    detailKey: 'dashboard.blotterDetail',
+    detailValues: { count: 2 },
     icon: 'incident',
     tone: 'amber',
   },
   {
-    label: 'Active Protection Cases',
+    labelKey: 'dashboard.activeProtection',
     value: '4',
-    detail: 'VAWC, BCPC, and senior welfare',
+    detailKey: 'dashboard.protectionDetail',
     icon: 'protection',
     tone: 'violet',
   },
   {
-    label: 'Registered Residents',
+    labelKey: 'dashboard.registeredResidents',
     value: '3,420',
-    detail: 'Across Purok 1–6',
+    detailKey: 'dashboard.residentDetail',
     icon: 'residents',
     tone: 'blue',
   },
@@ -34,7 +36,7 @@ const metrics = [
 const activities = [
   {
     reference: 'BC-2026-0418',
-    category: 'Assistance',
+    categoryKey: 'category.assistance',
     resident: 'Liza Mae Santos',
     purok: 'Purok 2',
     status: 'Pending',
@@ -42,7 +44,7 @@ const activities = [
   },
   {
     reference: 'IR-2026-0182',
-    category: 'Incident',
+    categoryKey: 'category.incident',
     resident: 'Joel Dela Cruz',
     purok: 'Purok 4',
     status: 'Under Mediation',
@@ -50,7 +52,7 @@ const activities = [
   },
   {
     reference: 'PR-2026-0037',
-    category: 'Protection',
+    categoryKey: 'category.protection',
     resident: 'Ana Marie Reyes',
     purok: 'Purok 1',
     status: 'Confidential',
@@ -58,7 +60,7 @@ const activities = [
   },
   {
     reference: 'BC-2026-0416',
-    category: 'Assistance',
+    categoryKey: 'category.assistance',
     resident: 'Rogelio Mendoza',
     purok: 'Purok 6',
     status: 'Resolved',
@@ -66,7 +68,7 @@ const activities = [
   },
   {
     reference: 'IR-2026-0180',
-    category: 'Incident',
+    categoryKey: 'category.incident',
     resident: 'Maricel Bautista',
     purok: 'Purok 3',
     status: 'Pending',
@@ -74,7 +76,7 @@ const activities = [
   },
   {
     reference: 'PR-2026-0035',
-    category: 'Protection',
+    categoryKey: 'category.protection',
     resident: 'Eduardo Villanueva',
     purok: 'Purok 5',
     status: 'Confidential',
@@ -85,28 +87,28 @@ const activities = [
 const followUps = [
   {
     time: '10:30 AM',
-    title: 'Lupon mediation',
+    titleKey: 'dashboard.luponMediation',
     detail: 'IR-2026-0182 · Purok 4',
     tone: 'amber',
   },
   {
     time: '1:00 PM',
-    title: 'Medical aid release',
+    titleKey: 'dashboard.medicalAid',
     detail: 'BC-2026-0418 · Purok 2',
     tone: 'teal',
   },
   {
     time: '3:00 PM',
-    title: 'Lupon mediation',
+    titleKey: 'dashboard.luponMediation',
     detail: 'IR-2026-0176 · Purok 1',
     tone: 'amber',
   },
 ];
 
 const quickActions = [
-  { label: 'Log New Incident', icon: 'incident' },
-  { label: 'New Assistance Request', icon: 'assistance' },
-  { label: 'Record Protection Referral', icon: 'protection' },
+  { labelKey: 'dashboard.logIncident', icon: 'incident' },
+  { labelKey: 'dashboard.newAssistance', icon: 'assistance' },
+  { labelKey: 'dashboard.protectionReferral', icon: 'protection' },
 ];
 
 const toneStyles = {
@@ -121,6 +123,13 @@ const statusStyles = {
   'Under Mediation': 'bg-blue-50 text-blue-700 ring-blue-200',
   Confidential: 'bg-violet-50 text-violet-700 ring-violet-200',
   Resolved: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+};
+
+const statusTranslationKeys = {
+  Pending: 'status.pending',
+  'Under Mediation': 'status.underMediation',
+  Confidential: 'status.confidential',
+  Resolved: 'status.resolved',
 };
 
 function Icon({ name, className = 'h-5 w-5' }) {
@@ -179,47 +188,50 @@ function Icon({ name, className = 'h-5 w-5' }) {
   );
 }
 
-function StatusBadge({ status }) {
+function StatusBadge({ status, t }) {
   return (
     <span
       className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset ${statusStyles[status]}`}
     >
-      {status}
+      {t(statusTranslationKeys[status])}
     </span>
   );
 }
 
 export default function DashboardOverview() {
+  const { lang, t } = useLanguage();
   const [notice, setNotice] = useState('');
 
-  function handleQuickAction(action) {
-    setNotice(`${action} selected. This action will be available in a future update.`);
+  function handleQuickAction(actionKey) {
+    setNotice(actionKey);
   }
 
   return (
     <section className="mx-auto max-w-[1440px] space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
-          <p className="text-sm font-medium text-teal-700">BarangayCare · I.H.E.L.P. Protection</p>
+          <p className="text-sm font-medium text-teal-700">{t('title.brandline')}</p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-            Dashboard Overview
+            {t('title.dashboard')}
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            A quick look at community services and desk activity.
-          </p>
+          <p className="mt-1 text-sm text-slate-500">{t('dashboard.intro')}</p>
         </div>
-        <p className="text-xs font-medium text-slate-500">Wednesday, December 2, 2026</p>
+        <p className="text-xs font-medium text-slate-500">
+          {new Intl.DateTimeFormat(lang === 'tl' ? 'fil-PH' : 'en-PH', {
+            dateStyle: 'full',
+          }).format(new Date())}
+        </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {metrics.map((metric) => (
           <article
             className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
-            key={metric.label}
+            key={metric.labelKey}
           >
             <div className="flex items-start justify-between gap-3">
               <p className="max-w-[190px] text-sm font-medium leading-5 text-slate-600">
-                {metric.label}
+                {t(metric.labelKey)}
               </p>
               <span
                 className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset ${toneStyles[metric.tone]}`}
@@ -228,7 +240,9 @@ export default function DashboardOverview() {
               </span>
             </div>
             <p className="mt-4 text-3xl font-bold tracking-tight text-slate-900">{metric.value}</p>
-            <p className="mt-1 text-xs text-slate-500">{metric.detail}</p>
+            <p className="mt-1 text-xs text-slate-500">
+              {t(metric.detailKey, metric.detailValues)}
+            </p>
           </article>
         ))}
       </div>
@@ -236,19 +250,19 @@ export default function DashboardOverview() {
       <section aria-labelledby="quick-actions-heading">
         <div className="mb-3 flex items-center justify-between">
           <h2 id="quick-actions-heading" className="text-sm font-semibold text-slate-900">
-            Quick Actions
+            {t('dashboard.quickActions')}
           </h2>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
           {quickActions.map((action) => (
             <button
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-navy-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-navy-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
-              key={action.label}
-              onClick={() => handleQuickAction(action.label)}
+              key={action.labelKey}
+              onClick={() => handleQuickAction(action.labelKey)}
               type="button"
             >
               <Icon name={action.icon} className="h-[18px] w-[18px]" />
-              {action.label}
+              {t(action.labelKey)}
             </button>
           ))}
         </div>
@@ -258,14 +272,14 @@ export default function DashboardOverview() {
             className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-800"
             role="status"
           >
-            <span>{notice}</span>
+            <span>{t('dashboard.actionNotice', { action: t(notice) })}</span>
             <button
-              aria-label="Dismiss notification"
+              aria-label={t('common.dismiss')}
               className="shrink-0 rounded px-2 py-1 font-medium hover:bg-teal-100"
               onClick={() => setNotice('')}
               type="button"
             >
-              Dismiss
+              {t('common.dismiss')}
             </button>
           </div>
         )}
@@ -279,26 +293,33 @@ export default function DashboardOverview() {
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
             <div>
               <h2 id="recent-activity-heading" className="text-base font-semibold text-slate-900">
-                Recent Barangay Desk Activity
+                {t('dashboard.recentActivity')}
               </h2>
-              <p className="mt-1 text-xs text-slate-500">Latest assistance, incident, and protection records</p>
+              <p className="mt-1 text-xs text-slate-500">{t('dashboard.latestRecords')}</p>
             </div>
             <span className="hidden rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 sm:inline-flex">
-              6 records
+              {t('dashboard.recordCount', { count: activities.length })}
             </span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] divide-y divide-slate-100 text-left">
               <thead className="bg-slate-50/80">
                 <tr>
-                  {['Reference ID', 'Category', 'Resident / Complainant', 'Purok', 'Status', 'Date Logged'].map(
+                  {[
+                    'dashboard.referenceId',
+                    'dashboard.category',
+                    'dashboard.residentComplainant',
+                    'dashboard.purok',
+                    'dashboard.status',
+                    'dashboard.dateLogged',
+                  ].map(
                     (heading) => (
                       <th
                         className="whitespace-nowrap px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-slate-500 first:pl-5 last:pr-5"
                         key={heading}
                         scope="col"
                       >
-                        {heading}
+                        {t(heading)}
                       </th>
                     ),
                   )}
@@ -311,7 +332,7 @@ export default function DashboardOverview() {
                       {activity.reference}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3.5 text-xs text-slate-600">
-                      {activity.category}
+                      {t(activity.categoryKey)}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3.5 text-sm font-medium text-slate-800">
                       {activity.resident}
@@ -320,7 +341,7 @@ export default function DashboardOverview() {
                       {activity.purok}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3.5">
-                      <StatusBadge status={activity.status} />
+                      <StatusBadge status={activity.status} t={t} />
                     </td>
                     <td className="whitespace-nowrap px-4 py-3.5 pr-5 text-xs text-slate-500">
                       {activity.date}
@@ -331,7 +352,7 @@ export default function DashboardOverview() {
             </table>
           </div>
           <div className="border-t border-slate-100 px-5 py-3 text-xs text-slate-500">
-            Sample dashboard records for demonstration purposes.
+            {t('dashboard.sampleRecords')}
           </div>
         </section>
 
@@ -346,9 +367,9 @@ export default function DashboardOverview() {
               </span>
               <div>
                 <h2 id="follow-ups-heading" className="text-sm font-semibold text-slate-900">
-                  Priority Follow-Ups Today
+                  {t('dashboard.priorityFollowUps')}
                 </h2>
-                <p className="text-xs text-slate-500">Scheduled desk reminders</p>
+                <p className="text-xs text-slate-500">{t('dashboard.scheduledReminders')}</p>
               </div>
             </div>
           </div>
@@ -362,7 +383,7 @@ export default function DashboardOverview() {
                 />
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-slate-500">{followUp.time}</p>
-                  <p className="mt-1 text-sm font-medium text-slate-800">{followUp.title}</p>
+                  <p className="mt-1 text-sm font-medium text-slate-800">{t(followUp.titleKey)}</p>
                   <p className="mt-1 text-xs text-slate-500">{followUp.detail}</p>
                 </div>
                 <Icon name="arrow" className="ml-auto mt-1 h-4 w-4 shrink-0 text-slate-300" />
@@ -371,7 +392,7 @@ export default function DashboardOverview() {
           </ol>
           <div className="border-t border-slate-100 px-5 py-3">
             <p className="text-[11px] leading-5 text-slate-500">
-              Handle protection-related matters with appropriate confidentiality.
+              {t('dashboard.privacyNote')}
             </p>
           </div>
         </aside>

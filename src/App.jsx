@@ -1,30 +1,34 @@
 import { useState } from 'react';
 import Layout from './components/Layout';
+import { LanguageProvider } from './context/LanguageContext';
 import DashboardOverview from './pages/DashboardOverview';
 import IncidentReporting from './pages/IncidentReporting';
 
-export default function App() {
-  const [activePage, setActivePage] = useState('Dashboard Overview');
+function AppContent() {
+  const [activePage, setActivePage] = useState('dashboard');
 
   function handleNavigationClick(event) {
     if (!(event.target instanceof Element)) return;
 
-    const button = event.target.closest('button');
-    const label =
-      button?.getAttribute('aria-label') ||
-      button?.getAttribute('title') ||
-      button?.textContent?.trim();
+    const button = event.target.closest('button[data-page]');
+    const page = button?.dataset.page;
 
-    if (label === 'Dashboard Overview' || label === 'Incident Reporting') {
-      setActivePage(label);
-    }
+    if (page) setActivePage(page);
   }
 
   return (
     <div onClickCapture={handleNavigationClick}>
       <Layout>
-        {activePage === 'Incident Reporting' ? <IncidentReporting /> : <DashboardOverview />}
+        {activePage === 'incidents' ? <IncidentReporting /> : <DashboardOverview />}
       </Layout>
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <LanguageProvider>
+      <AppContent />
+    </LanguageProvider>
   );
 }

@@ -1,11 +1,12 @@
 import { useState } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 
 const navigation = [
-  { label: 'Dashboard Overview', icon: 'dashboard' },
-  { label: 'Community Assistance', icon: 'assistance' },
-  { label: 'Incident Reporting', icon: 'incident' },
-  { label: 'Protection & Case Records', icon: 'protection' },
-  { label: 'Resident Directory', icon: 'residents' },
+  { key: 'dashboard', labelKey: 'nav.dashboard', titleKey: 'title.dashboard', icon: 'dashboard' },
+  { key: 'assistance', labelKey: 'nav.assistance', titleKey: 'title.assistance', icon: 'assistance' },
+  { key: 'incidents', labelKey: 'nav.incidents', titleKey: 'title.incidents', icon: 'incident' },
+  { key: 'protection', labelKey: 'nav.protection', titleKey: 'title.protection', icon: 'protection' },
+  { key: 'residents', labelKey: 'nav.residents', titleKey: 'title.residents', icon: 'residents' },
 ];
 
 function Icon({ name, className = 'h-5 w-5' }) {
@@ -74,7 +75,7 @@ function Icon({ name, className = 'h-5 w-5' }) {
   );
 }
 
-function SidebarContent({ activePage, onNavigate, collapsed, onCollapse }) {
+function SidebarContent({ activePage, onNavigate, collapsed, onCollapse, t }) {
   return (
     <>
       <div className={`flex h-[72px] items-center ${collapsed ? 'justify-center px-3' : 'gap-3 px-5'}`}>
@@ -91,7 +92,7 @@ function SidebarContent({ activePage, onNavigate, collapsed, onCollapse }) {
         )}
         {onCollapse && (
           <button
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-label={collapsed ? t('nav.expand') : t('nav.collapse')}
             className={`hidden rounded-lg p-2 text-slate-400 transition hover:bg-slate-800 hover:text-white lg:inline-flex ${
               collapsed ? 'absolute -right-3 top-6 rounded-full border border-slate-700 bg-navy-800' : 'ml-auto'
             }`}
@@ -106,12 +107,13 @@ function SidebarContent({ activePage, onNavigate, collapsed, onCollapse }) {
       <div className="px-3 pt-7">
         {!collapsed && (
           <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
-            Workspace
+            {t('nav.workspace')}
           </p>
         )}
-        <nav aria-label="Main navigation" className="space-y-1">
-          {navigation.map(({ label, icon }) => {
-            const active = activePage === label;
+        <nav aria-label={t('nav.mainNavigation')} className="space-y-1">
+          {navigation.map(({ key, labelKey, icon }) => {
+            const label = t(labelKey);
+            const active = activePage === key;
             return (
               <button
                 aria-current={active ? 'page' : undefined}
@@ -121,8 +123,9 @@ function SidebarContent({ activePage, onNavigate, collapsed, onCollapse }) {
                     ? 'bg-teal-500/15 text-teal-300'
                     : 'text-slate-400 hover:bg-slate-800 hover:text-slate-100'
                 } ${collapsed ? 'justify-center' : 'gap-3'}`}
-                key={label}
-                onClick={() => onNavigate(label)}
+                data-page={key}
+                key={key}
+                onClick={() => onNavigate(key)}
                 title={collapsed ? label : undefined}
                 type="button"
               >
@@ -140,13 +143,13 @@ function SidebarContent({ activePage, onNavigate, collapsed, onCollapse }) {
       <div className={`mt-auto border-t border-slate-800 py-4 ${collapsed ? 'px-2' : 'px-4'}`}>
         {!collapsed ? (
           <div className="rounded-lg bg-slate-800/70 px-3 py-3">
-            <p className="text-xs font-semibold text-slate-200">Cabuyao City</p>
+            <p className="text-xs font-semibold text-slate-200">{t('nav.city')}</p>
             <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
-              I.H.E.L.P. Protection Pillar
+              {t('nav.protectionPillar')}
             </p>
           </div>
         ) : (
-          <div className="mx-auto h-2 w-2 rounded-full bg-teal-400" title="Cabuyao City" />
+          <div className="mx-auto h-2 w-2 rounded-full bg-teal-400" title={t('nav.city')} />
         )}
       </div>
     </>
@@ -154,7 +157,8 @@ function SidebarContent({ activePage, onNavigate, collapsed, onCollapse }) {
 }
 
 export default function Layout({ children }) {
-  const [activePage, setActivePage] = useState(navigation[0].label);
+  const { lang, setLang, t } = useLanguage();
+  const [activePage, setActivePage] = useState(navigation[0].key);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
@@ -176,20 +180,21 @@ export default function Layout({ children }) {
           collapsed={sidebarCollapsed}
           onCollapse={setSidebarCollapsed}
           onNavigate={navigateTo}
+          t={t}
         />
       </aside>
 
       {mobileDrawerOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <button
-            aria-label="Close navigation menu"
+            aria-label={t('nav.close')}
             className="absolute inset-0 bg-slate-950/50"
             onClick={() => setMobileDrawerOpen(false)}
             type="button"
           />
           <aside className="relative flex h-full w-[280px] max-w-[85vw] flex-col bg-navy-800 shadow-2xl">
             <button
-              aria-label="Close navigation menu"
+              aria-label={t('nav.close')}
               className="absolute right-3 top-5 z-10 rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white"
               onClick={() => setMobileDrawerOpen(false)}
               type="button"
@@ -200,6 +205,7 @@ export default function Layout({ children }) {
               activePage={activePage}
               onNavigate={navigateTo}
               collapsed={false}
+              t={t}
             />
           </aside>
         </div>
@@ -209,7 +215,7 @@ export default function Layout({ children }) {
         <header className="z-10 flex h-[72px] shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
-              aria-label="Open navigation menu"
+              aria-label={t('nav.open')}
               className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 lg:hidden"
               onClick={() => setMobileDrawerOpen(true)}
               type="button"
@@ -218,22 +224,51 @@ export default function Layout({ children }) {
             </button>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-slate-900 sm:text-base">
-                {activePage}
+                {t(navigation.find((item) => item.key === activePage)?.titleKey || 'title.dashboard')}
               </p>
-              <p className="hidden text-xs text-slate-500 sm:block">Community Services Portal</p>
+              <p className="hidden text-xs text-slate-500 sm:block">{t('nav.communityPortal')}</p>
             </div>
           </div>
 
           <div className="flex items-center gap-3 sm:gap-5">
             <span className="hidden items-center gap-2 rounded-full border border-teal-100 bg-teal-50 px-3 py-1.5 text-xs font-medium text-teal-800 sm:inline-flex">
               <span className="h-1.5 w-1.5 rounded-full bg-teal-500" />
-              Barangay Desk Officer
+              {t('nav.role')}
             </span>
+            <div
+              aria-label={t('language.label')}
+              className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 p-0.5"
+              role="group"
+            >
+              <button
+                aria-pressed={lang === 'en'}
+                aria-label={t('language.switchToEnglish')}
+                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                  lang === 'en' ? 'bg-white text-navy-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                }`}
+                onClick={() => setLang('en')}
+                type="button"
+              >
+                EN
+              </button>
+              <span aria-hidden="true" className="text-[10px] text-slate-300">|</span>
+              <button
+                aria-pressed={lang === 'tl'}
+                aria-label={t('language.switchToTagalog')}
+                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                  lang === 'tl' ? 'bg-white text-navy-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                }`}
+                onClick={() => setLang('tl')}
+                type="button"
+              >
+                TL
+              </button>
+            </div>
             <div className="relative">
               <button
                 aria-expanded={profileMenuOpen}
                 aria-haspopup="menu"
-                aria-label="Open user profile menu"
+                aria-label={t('nav.profile')}
                 className="flex items-center gap-2 rounded-lg p-1.5 text-left transition hover:bg-slate-100"
                 onClick={() => setProfileMenuOpen((isOpen) => !isOpen)}
                 type="button"
@@ -242,8 +277,8 @@ export default function Layout({ children }) {
                   <Icon name="user" className="h-[18px] w-[18px]" />
                 </span>
                 <span className="hidden sm:block">
-                  <span className="block text-xs font-semibold text-slate-800">Desk Officer</span>
-                  <span className="block text-[11px] text-slate-500">Barangay Staff</span>
+                  <span className="block text-xs font-semibold text-slate-800">{t('nav.deskOfficer')}</span>
+                  <span className="block text-[11px] text-slate-500">{t('nav.staff')}</span>
                 </span>
                 <Icon name="chevron" className="hidden h-3.5 w-3.5 rotate-90 text-slate-400 sm:block" />
               </button>
@@ -253,8 +288,8 @@ export default function Layout({ children }) {
                   role="menu"
                 >
                   <div className="border-b border-slate-100 px-3 py-2">
-                    <p className="text-sm font-semibold text-slate-800">Desk Officer</p>
-                    <p className="text-xs text-slate-500">Barangay Staff</p>
+                    <p className="text-sm font-semibold text-slate-800">{t('nav.deskOfficer')}</p>
+                    <p className="text-xs text-slate-500">{t('nav.staff')}</p>
                   </div>
                   <button
                     className="mt-1 w-full rounded-lg px-3 py-2 text-left text-sm text-slate-600 hover:bg-slate-50"
@@ -262,7 +297,7 @@ export default function Layout({ children }) {
                     role="menuitem"
                     type="button"
                   >
-                    Profile settings
+                    {t('nav.profileSettings')}
                   </button>
                   <button
                     className="w-full rounded-lg px-3 py-2 text-left text-sm text-slate-600 hover:bg-slate-50"
@@ -270,7 +305,7 @@ export default function Layout({ children }) {
                     role="menuitem"
                     type="button"
                   >
-                    Sign out
+                    {t('nav.signOut')}
                   </button>
                 </div>
               )}
