@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { demoAccounts, useRole } from '../context/RoleContext';
+import { barangayOptions, demoAccounts, useRole } from '../context/RoleContext';
 
 function ShieldIcon({ className = 'h-7 w-7' }) {
   return (
@@ -51,7 +51,7 @@ function EyeIcon({ visible }) {
 
 export default function LoginPage() {
   const { lang, setLang, t } = useLanguage();
-  const { login } = useRole();
+  const { login, selectedBarangay, setSelectedBarangay } = useRole();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -78,31 +78,35 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-8 sm:px-6">
-      <section className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-200/70">
+    <main className="flex min-h-screen flex-col bg-slate-100">
+      <div className="flex min-h-9 items-center border-b border-slate-700 bg-[#0F2942] px-3 py-1 text-[10px] font-medium text-white sm:px-6 sm:text-xs">
+        {t('tenant.masthead')}
+      </div>
+      <div className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6">
+      <section className="bc-card w-full max-w-md overflow-hidden">
         <div className="flex justify-end px-6 pt-5">
           <div
             aria-label={t('language.label')}
-            className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 p-0.5"
+            className="inline-flex items-center rounded-md border border-slate-300 bg-slate-100 p-0.5"
             role="group"
           >
             <button
               aria-pressed={lang === 'en'}
               aria-label={t('language.switchToEnglish')}
-              className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
-                lang === 'en' ? 'bg-white text-navy-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+              className={`rounded-sm px-2.5 py-1 text-[11px] font-semibold transition ${
+                lang === 'en' ? 'bg-white text-[#0F2942]' : 'text-slate-700 hover:text-slate-900'
               }`}
               onClick={() => setLang('en')}
               type="button"
             >
               EN
             </button>
-            <span aria-hidden="true" className="text-[10px] text-slate-300">|</span>
+            <span aria-hidden="true" className="text-[10px] text-slate-500">|</span>
             <button
               aria-pressed={lang === 'tl'}
               aria-label={t('language.switchToTagalog')}
-              className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
-                lang === 'tl' ? 'bg-white text-navy-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+              className={`rounded-sm px-2.5 py-1 text-[11px] font-semibold transition ${
+                lang === 'tl' ? 'bg-white text-[#0F2942]' : 'text-slate-700 hover:text-slate-900'
               }`}
               onClick={() => setLang('tl')}
               type="button"
@@ -114,23 +118,38 @@ export default function LoginPage() {
 
         <div className="px-6 pb-7 pt-2 sm:px-8">
           <header className="text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-navy-700 text-white shadow-sm">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-md bg-[#0F2942] text-white">
               <ShieldIcon />
             </div>
             <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
               BarangayCare
             </h1>
-            <p className="mt-1 text-sm font-medium text-teal-700">{t('login.subtitle')}</p>
+            <p className="mt-1 text-sm font-medium text-[#0F2942]">{t('login.subtitle')}</p>
             <p className="mt-5 text-lg font-semibold text-slate-900">{t('login.welcome')}</p>
             <p className="mt-1 text-sm leading-5 text-slate-500">{t('login.instructions')}</p>
           </header>
+
+          <label className="mt-6 block text-sm font-semibold text-slate-800">
+            {t('tenant.select')}
+            <select
+              className="mt-1.5 h-11 w-full rounded-md border border-slate-500 bg-white px-3 text-sm text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
+              onChange={(event) => setSelectedBarangay(event.target.value)}
+              value={selectedBarangay}
+            >
+              {barangayOptions.map((barangay) => (
+                <option key={barangay} value={barangay}>
+                  {barangay}
+                </option>
+              ))}
+            </select>
+          </label>
 
           <form className="mt-6 space-y-4" noValidate onSubmit={handleSubmit}>
             <label className="block text-sm font-medium text-slate-700">
               {t('login.email')}
               <input
                 autoComplete="username"
-                className="mt-1.5 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                className="mt-1.5 h-11 w-full rounded-md border border-slate-500 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                 onChange={(event) => {
                   setEmail(event.target.value);
                   setErrorKey('');
@@ -147,7 +166,7 @@ export default function LoginPage() {
               <span className="relative mt-1.5 block">
                 <input
                   autoComplete="current-password"
-                  className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 pr-12 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                  className="h-11 w-full rounded-md border border-slate-500 bg-white px-3 pr-12 text-sm text-slate-900 placeholder:text-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                   onChange={(event) => {
                     setPassword(event.target.value);
                     setErrorKey('');
@@ -160,7 +179,7 @@ export default function LoginPage() {
                 <button
                   aria-label={t(showPassword ? 'login.hidePassword' : 'login.showPassword')}
                   aria-pressed={showPassword}
-                  className="absolute inset-y-0 right-0 inline-flex items-center justify-center px-3 text-slate-500 transition hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-teal-500"
+                  className="absolute inset-y-0 right-0 inline-flex items-center justify-center px-3 text-slate-700 transition hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#0F2942]"
                   onClick={() => setShowPassword((visible) => !visible)}
                   type="button"
                 >
@@ -172,7 +191,7 @@ export default function LoginPage() {
             {errorKey && (
               <p
                 aria-live="polite"
-                className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-800"
+                className="rounded-md border border-rose-700 bg-white px-3 py-2.5 text-sm text-rose-800"
                 role="alert"
               >
                 {t(errorKey)}
@@ -180,19 +199,19 @@ export default function LoginPage() {
             )}
 
             <button
-              className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-navy-700 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-navy-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
+              className="inline-flex h-11 w-full items-center justify-center rounded-md bg-[#0F2942] px-4 text-sm font-semibold text-white transition hover:bg-[#173A59] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
               type="submit"
             >
               {t('login.submit')}
             </button>
           </form>
 
-          <section aria-labelledby="demo-accounts-heading" className="mt-6 border-t border-slate-100 pt-5">
+          <section aria-labelledby="demo-accounts-heading" className="mt-6 border-t border-slate-300 pt-5">
             <div className="flex items-center justify-between gap-2">
               <h2 id="demo-accounts-heading" className="text-sm font-semibold text-slate-800">
                 {t('login.quickAccounts')}
               </h2>
-              <span className="rounded-full bg-teal-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-teal-800">
+              <span className="rounded-sm border border-slate-300 bg-slate-100 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-slate-800">
                 {t('login.oneClickFill')}
               </span>
             </div>
@@ -200,7 +219,7 @@ export default function LoginPage() {
             <div className="mt-3 flex flex-wrap gap-2">
               {Object.entries(demoAccounts).map(([accountEmail, account]) => (
                 <button
-                  className="rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-1"
+                  className="rounded-md border border-slate-400 bg-white px-3 py-2 text-xs font-semibold text-slate-800 transition hover:border-[#0F2942] hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                   key={account.role}
                   onClick={() => fillDemoAccount(accountEmail, account.password)}
                   type="button"
@@ -212,6 +231,7 @@ export default function LoginPage() {
           </section>
         </div>
       </section>
+      </div>
     </main>
   );
 }

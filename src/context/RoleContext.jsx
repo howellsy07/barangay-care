@@ -24,6 +24,12 @@ export const demoProfiles = {
   },
 };
 
+export const barangayOptions = [
+  'Barangay Marinig (Cabuyao)',
+  'Barangay Sala (Cabuyao)',
+  'Barangay Banlic (Cabuyao)',
+];
+
 const pageAccess = {
   dashboard: ['resident', 'staff', 'protection'],
   assistance: ['resident', 'staff', 'protection'],
@@ -42,6 +48,7 @@ const RoleContext = createContext(null);
 
 export function RoleProvider({ children }) {
   const [role, setRole] = useState(null);
+  const [selectedBarangay, setSelectedBarangay] = useState(barangayOptions[0]);
   const currentUser = role ? demoProfiles[role] : null;
   const login = useCallback((email, password) => {
     const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
@@ -56,8 +63,17 @@ export function RoleProvider({ children }) {
     [role],
   );
   const contextValue = useMemo(
-    () => ({ role, setRole, currentUser, canAccess, login, logout }),
-    [role, currentUser, canAccess, login, logout],
+    () => ({
+      role,
+      setRole,
+      currentUser,
+      canAccess,
+      login,
+      logout,
+      selectedBarangay,
+      setSelectedBarangay,
+    }),
+    [role, currentUser, canAccess, login, logout, selectedBarangay],
   );
 
   return <RoleContext.Provider value={contextValue}>{children}</RoleContext.Provider>;

@@ -81,13 +81,13 @@ function SidebarContent({ activePage, navigationItems, onNavigate, collapsed, on
   return (
     <>
       <div className={`flex h-[72px] items-center ${collapsed ? 'justify-center px-3' : 'gap-3 px-5'}`}>
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-500 text-white">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-white/60 bg-white text-[#0F2942]">
           <Icon name="protection" className="h-6 w-6" />
         </div>
         {!collapsed && (
           <div className="min-w-0">
             <p className="truncate text-base font-bold tracking-tight text-white">BarangayCare</p>
-            <p className="mt-0.5 text-[11px] font-medium tracking-wide text-slate-400">
+            <p className="mt-0.5 text-[11px] font-medium tracking-wide text-slate-200">
               I.H.E.L.P. · CABUYAO
             </p>
           </div>
@@ -95,8 +95,8 @@ function SidebarContent({ activePage, navigationItems, onNavigate, collapsed, on
         {onCollapse && (
           <button
             aria-label={collapsed ? t('nav.expand') : t('nav.collapse')}
-            className={`hidden rounded-lg p-2 text-slate-400 transition hover:bg-slate-800 hover:text-white lg:inline-flex ${
-              collapsed ? 'absolute -right-3 top-6 rounded-full border border-slate-700 bg-navy-800' : 'ml-auto'
+            className={`hidden rounded-md p-2 text-slate-200 transition hover:bg-white/10 hover:text-white lg:inline-flex ${
+              collapsed ? 'absolute -right-3 top-6 rounded-full border border-white/40 bg-[#0F2942]' : 'ml-auto'
             }`}
             onClick={() => onCollapse(!collapsed)}
             type="button"
@@ -108,7 +108,7 @@ function SidebarContent({ activePage, navigationItems, onNavigate, collapsed, on
 
       <div className="px-3 pt-7">
         {!collapsed && (
-          <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+          <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-200">
             {t('nav.workspace')}
           </p>
         )}
@@ -120,10 +120,10 @@ function SidebarContent({ activePage, navigationItems, onNavigate, collapsed, on
               <button
                 aria-current={active ? 'page' : undefined}
                 aria-label={collapsed ? label : undefined}
-                className={`group flex w-full items-center rounded-lg px-3 py-2.5 text-left text-sm font-medium transition ${
+                className={`group flex w-full items-center rounded-md px-3 py-2.5 text-left text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                   active
-                    ? 'bg-teal-500/15 text-teal-300'
-                    : 'text-slate-400 hover:bg-slate-800 hover:text-slate-100'
+                        ? 'bg-white text-[#0F2942]'
+                        : 'text-slate-200 hover:bg-white/10 hover:text-white'
                 } ${collapsed ? 'justify-center' : 'gap-3'}`}
                 data-page={key}
                 key={key}
@@ -134,7 +134,7 @@ function SidebarContent({ activePage, navigationItems, onNavigate, collapsed, on
                 <Icon name={icon} className="h-[18px] w-[18px] shrink-0" />
                 {!collapsed && <span className="truncate">{label}</span>}
                 {!collapsed && active && (
-                  <span className="ml-auto h-1.5 w-1.5 rounded-full bg-teal-300" />
+                  <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#0F2942]" />
                 )}
               </button>
             );
@@ -142,16 +142,16 @@ function SidebarContent({ activePage, navigationItems, onNavigate, collapsed, on
         </nav>
       </div>
 
-      <div className={`mt-auto border-t border-slate-800 py-4 ${collapsed ? 'px-2' : 'px-4'}`}>
+      <div className={`mt-auto border-t border-white/25 py-4 ${collapsed ? 'px-2' : 'px-4'}`}>
         {!collapsed ? (
-          <div className="rounded-lg bg-slate-800/70 px-3 py-3">
-            <p className="text-xs font-semibold text-slate-200">{t('nav.city')}</p>
-            <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+          <div className="rounded-md border border-white/25 bg-white/10 px-3 py-3">
+            <p className="text-xs font-semibold text-white">{t('nav.city')}</p>
+            <p className="mt-1 text-[11px] leading-relaxed text-slate-200">
               {t('nav.protectionPillar')}
             </p>
           </div>
         ) : (
-          <div className="mx-auto h-2 w-2 rounded-full bg-teal-400" title={t('nav.city')} />
+          <div className="mx-auto h-2 w-2 rounded-full bg-white" title={t('nav.city')} />
         )}
       </div>
     </>
@@ -160,7 +160,7 @@ function SidebarContent({ activePage, navigationItems, onNavigate, collapsed, on
 
 export default function Layout({ children, activePage, onNavigate }) {
   const { lang, setLang, t } = useLanguage();
-  const { role, setRole, currentUser, canAccess, logout } = useRole();
+  const { role, setRole, currentUser, canAccess, logout, selectedBarangay } = useRole();
   const { resetDemoData } = useData();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
@@ -183,9 +183,20 @@ export default function Layout({ children, activePage, onNavigate }) {
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-50 text-slate-800">
+    <div className="flex h-screen flex-col overflow-hidden bg-[#F1F5F9] text-slate-900">
+      <div className="flex min-h-9 items-center justify-between gap-2 border-b border-white/20 bg-[#0F2942] px-3 py-1 text-[10px] font-medium text-white sm:px-6 sm:text-xs">
+        <p className="min-w-0 flex-1 truncate">{t('tenant.masthead')}</p>
+        <span
+          aria-label={t('tenant.currentBarangay')}
+          className="max-w-[44%] shrink-0 truncate rounded-sm border border-white/50 px-2 py-1 text-[10px] font-semibold sm:text-xs"
+          title={selectedBarangay}
+        >
+          {selectedBarangay}
+        </span>
+      </div>
+      <div className="flex min-h-0 flex-1">
       <aside
-        className={`relative hidden shrink-0 flex-col bg-navy-800 transition-[width] duration-200 lg:flex ${
+        className={`relative hidden shrink-0 flex-col bg-[#0F2942] transition-[width] duration-200 lg:flex ${
           sidebarCollapsed ? 'w-[76px]' : 'w-[260px]'
         }`}
       >
@@ -207,10 +218,10 @@ export default function Layout({ children, activePage, onNavigate }) {
             onClick={() => setMobileDrawerOpen(false)}
             type="button"
           />
-          <aside className="relative flex h-full w-[280px] max-w-[85vw] flex-col bg-navy-800 shadow-2xl">
+          <aside className="relative flex h-full w-[280px] max-w-[85vw] flex-col border-r border-slate-500 bg-[#0F2942]">
             <button
               aria-label={t('nav.close')}
-              className="absolute right-3 top-5 z-10 rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white"
+              className="absolute right-3 top-5 z-10 rounded-md p-2 text-slate-200 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               onClick={() => setMobileDrawerOpen(false)}
               type="button"
             >
@@ -228,51 +239,51 @@ export default function Layout({ children, activePage, onNavigate }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="z-10 flex h-[72px] shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
+        <header className="z-10 flex h-[72px] shrink-0 items-center justify-between border-b border-slate-700 bg-[#0F2942] px-4 text-white sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
               aria-label={t('nav.open')}
-              className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 lg:hidden"
+              className="rounded-md p-2 text-white transition hover:bg-white/10 lg:hidden"
               onClick={() => setMobileDrawerOpen(true)}
               type="button"
             >
               <Icon name="menu" />
             </button>
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-slate-900 sm:text-base">
+              <p className="truncate text-sm font-semibold text-white sm:text-base">
                 {activeTitle}
               </p>
-              <p className="hidden text-xs text-slate-500 sm:block">{t('nav.communityPortal')}</p>
+              <p className="hidden text-xs text-slate-200 sm:block">{t('nav.communityPortal')}</p>
             </div>
           </div>
 
           <div className="flex items-center gap-3 sm:gap-5">
-            <span className={`hidden items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium sm:inline-flex ${currentUser.badgeClass}`}>
+            <span className="hidden items-center gap-2 rounded-md border border-white bg-white px-3 py-1.5 text-xs font-semibold text-[#0F2942] sm:inline-flex">
               <span className={`h-1.5 w-1.5 rounded-full ${currentUser.dotClass}`} />
               {t(currentUser.roleLabelKey)}
             </span>
             <div
               aria-label={t('language.label')}
-              className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 p-0.5"
+              className="inline-flex items-center rounded-md border border-white/60 bg-[#0F2942] p-0.5"
               role="group"
             >
               <button
                 aria-pressed={lang === 'en'}
                 aria-label={t('language.switchToEnglish')}
-                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
-                  lang === 'en' ? 'bg-white text-navy-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                className={`rounded-sm px-2.5 py-1 text-[11px] font-semibold transition ${
+                  lang === 'en' ? 'bg-white text-[#0F2942]' : 'text-white hover:bg-white/10'
                 }`}
                 onClick={() => setLang('en')}
                 type="button"
               >
                 EN
               </button>
-              <span aria-hidden="true" className="text-[10px] text-slate-300">|</span>
+              <span aria-hidden="true" className="text-[10px] text-white/70">|</span>
               <button
                 aria-pressed={lang === 'tl'}
                 aria-label={t('language.switchToTagalog')}
-                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
-                  lang === 'tl' ? 'bg-white text-navy-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                className={`rounded-sm px-2.5 py-1 text-[11px] font-semibold transition ${
+                  lang === 'tl' ? 'bg-white text-[#0F2942]' : 'text-white hover:bg-white/10'
                 }`}
                 onClick={() => setLang('tl')}
                 type="button"
@@ -285,33 +296,33 @@ export default function Layout({ children, activePage, onNavigate }) {
                 aria-expanded={profileMenuOpen}
                 aria-haspopup="menu"
                 aria-label={t('nav.profile')}
-                className="flex items-center gap-2 rounded-lg p-1.5 text-left transition hover:bg-slate-100"
+                className="flex items-center gap-2 rounded-md p-1.5 text-left transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 onClick={() => setProfileMenuOpen((isOpen) => !isOpen)}
                 type="button"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-600">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white">
                   <Icon name="user" className="h-[18px] w-[18px]" />
                 </span>
                 <span className="hidden sm:block">
-                  <span className="block text-xs font-semibold text-slate-800">{currentUser.name}</span>
-                  <span className="block text-[11px] text-slate-500">{t(currentUser.roleLabelKey)}</span>
+                  <span className="block text-xs font-semibold text-white">{currentUser.name}</span>
+                  <span className="block text-[11px] text-slate-200">{t(currentUser.roleLabelKey)}</span>
                 </span>
-                <Icon name="chevron" className="hidden h-3.5 w-3.5 rotate-90 text-slate-400 sm:block" />
+                <Icon name="chevron" className="hidden h-3.5 w-3.5 rotate-90 text-slate-200 sm:block" />
               </button>
               {profileMenuOpen && (
                 <div
-                  className="absolute right-0 top-full mt-2 w-52 rounded-xl border border-slate-200 bg-white p-2 shadow-lg"
+                  className="absolute right-0 top-full mt-2 w-56 rounded-md border border-slate-300 bg-white p-2"
                   role="menu"
                 >
-                  <div className="border-b border-slate-100 px-3 py-2">
-                    <p className="text-sm font-semibold text-slate-800">{t('role.switchAccount')}</p>
-                    <p className="text-xs text-slate-500">{t('role.chooseAccount')}</p>
+                  <div className="border-b border-slate-300 px-3 py-2">
+                    <p className="text-sm font-semibold text-slate-900">{t('role.switchAccount')}</p>
+                    <p className="text-xs text-slate-700">{t('role.chooseAccount')}</p>
                   </div>
                   {Object.entries(demoProfiles).map(([accountRole, user]) => (
                     <button
                       aria-checked={role === accountRole}
                       className={`mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition ${
-                        role === accountRole ? 'bg-slate-50' : 'hover:bg-slate-50'
+                        role === accountRole ? 'bg-slate-100' : 'hover:bg-slate-100'
                       }`}
                       key={accountRole}
                       onClick={() => {
@@ -325,19 +336,19 @@ export default function Layout({ children, activePage, onNavigate }) {
                         {user.name.charAt(0)}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-medium text-slate-800">
+                        <span className="block text-sm font-medium text-slate-900">
                           {t(`role.${accountRole}`)}
                         </span>
-                        <span className="block truncate text-xs text-slate-500">{user.name}</span>
+                        <span className="block truncate text-xs text-slate-700">{user.name}</span>
                       </span>
                       {role === accountRole && (
                         <span aria-hidden="true" className={`h-2 w-2 rounded-full ${user.dotClass}`} />
                       )}
                     </button>
                   ))}
-                  <div className="mt-2 border-t border-slate-100 pt-2">
+                  <div className="mt-2 border-t border-slate-300 pt-2">
                     <button
-                      className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+                      className="w-full rounded-md px-3 py-2 text-left text-sm font-medium text-slate-800 transition hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                       onClick={() => {
                         resetDemoData();
                         setProfileMenuOpen(false);
@@ -348,7 +359,7 @@ export default function Layout({ children, activePage, onNavigate }) {
                       {t('data.resetDemo')}
                     </button>
                     <button
-                      className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-rose-700 transition hover:bg-rose-50"
+                      className="w-full rounded-md px-3 py-2 text-left text-sm font-semibold text-rose-800 transition hover:bg-rose-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
                       onClick={() => {
                         logout();
                         setProfileMenuOpen(false);
@@ -365,9 +376,10 @@ export default function Layout({ children, activePage, onNavigate }) {
           </div>
         </header>
 
-        <main className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+        <main className="min-h-0 flex-1 overflow-y-auto bg-[#F1F5F9] p-4 sm:p-6 lg:p-8">
           {children}
         </main>
+      </div>
       </div>
     </div>
   );

@@ -23,17 +23,35 @@ const followUps = [
   },
 ];
 
-const quickActions = [
-  { labelKey: 'dashboard.logIncident', icon: 'incident', page: 'incidents' },
-  { labelKey: 'dashboard.newAssistance', icon: 'assistance', page: 'assistance' },
-  { labelKey: 'dashboard.protectionReferral', icon: 'protection', page: 'protection' },
+const citizenServices = [
+  {
+    labelKey: 'dashboard.serviceAssistance',
+    descriptionKey: 'dashboard.serviceAssistanceDescription',
+    timeframeKey: 'dashboard.serviceAssistanceTime',
+    icon: 'assistance',
+    page: 'assistance',
+  },
+  {
+    labelKey: 'dashboard.serviceIncident',
+    descriptionKey: 'dashboard.serviceIncidentDescription',
+    timeframeKey: 'dashboard.serviceIncidentTime',
+    icon: 'incident',
+    page: 'incidents',
+  },
+  {
+    labelKey: 'dashboard.serviceProtection',
+    descriptionKey: 'dashboard.serviceProtectionDescription',
+    timeframeKey: 'dashboard.serviceProtectionTime',
+    icon: 'protection',
+    page: 'protection',
+  },
 ];
 
 const toneStyles = {
-  teal: 'bg-teal-50 text-teal-700 ring-teal-100',
-  amber: 'bg-amber-50 text-amber-700 ring-amber-100',
-  violet: 'bg-violet-50 text-violet-700 ring-violet-100',
-  blue: 'bg-blue-50 text-blue-700 ring-blue-100',
+  teal: 'bg-[#0F2942] text-white',
+  amber: 'bg-[#0F2942] text-white',
+  violet: 'bg-[#0F2942] text-white',
+  blue: 'bg-[#0F2942] text-white',
 };
 
 const statusStyles = {
@@ -247,24 +265,24 @@ export default function DashboardOverview({ onNavigate }) {
     },
   ];
   const visibleMetrics = role === 'resident' ? residentMetrics : metrics;
-  const visibleQuickActions =
+  const visibleServices =
     role === 'resident'
-      ? quickActions.filter((action) => action.labelKey !== 'dashboard.protectionReferral')
-      : quickActions;
+      ? citizenServices.filter((service) => service.page !== 'protection')
+      : citizenServices;
 
   return (
     <section className="mx-auto max-w-[1440px] space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
-          <p className="text-sm font-medium text-teal-700">{t('title.brandline')}</p>
+          <p className="text-sm font-semibold text-[#0F2942]">{t('title.brandline')}</p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
             {t(role === 'resident' ? 'role.myPortal' : 'title.dashboard')}
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-700">
             {t(role === 'resident' ? 'role.myPortalIntro' : 'dashboard.intro')}
           </p>
         </div>
-        <p className="text-xs font-medium text-slate-500">
+        <p className="text-xs font-medium text-slate-700">
           {new Intl.DateTimeFormat(lang === 'tl' ? 'fil-PH' : 'en-PH', {
             dateStyle: 'full',
           }).format(new Date())}
@@ -274,7 +292,7 @@ export default function DashboardOverview({ onNavigate }) {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {visibleMetrics.map((metric) => (
           <article
-            className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+            className="bc-card p-5"
             key={metric.labelKey}
           >
             <div className="flex items-start justify-between gap-3">
@@ -282,35 +300,50 @@ export default function DashboardOverview({ onNavigate }) {
                 {t(metric.labelKey)}
               </p>
               <span
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset ${toneStyles[metric.tone]}`}
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${toneStyles[metric.tone]}`}
               >
                 <Icon name={metric.icon} />
               </span>
             </div>
             <p className="mt-4 text-3xl font-bold tracking-tight text-slate-900">{metric.value}</p>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-slate-700">
               {t(metric.detailKey, metric.detailValues)}
             </p>
           </article>
         ))}
       </div>
 
-      <section aria-labelledby="quick-actions-heading">
+      <section aria-labelledby="citizen-services-heading">
         <div className="mb-3 flex items-center justify-between">
-          <h2 id="quick-actions-heading" className="text-sm font-semibold text-slate-900">
-            {t('dashboard.quickActions')}
+          <h2 id="citizen-services-heading" className="text-lg font-bold text-slate-900">
+            {t('dashboard.servicesTitle')}
           </h2>
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          {visibleQuickActions.map((action) => (
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {visibleServices.map((service) => (
             <button
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-navy-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-navy-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
-              key={action.labelKey}
-              onClick={() => onNavigate(action.page)}
+              className="group flex min-h-48 w-full flex-col items-start rounded-md border border-slate-300 bg-white p-5 text-left transition hover:border-[#0F2942] hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
+              key={service.page}
+              onClick={() => onNavigate(service.page)}
               type="button"
             >
-              <Icon name={action.icon} className="h-[18px] w-[18px]" />
-              {t(action.labelKey)}
+              <span className="flex h-11 w-11 items-center justify-center rounded-md bg-[#0F2942] text-white">
+                <Icon name={service.icon} className="h-5 w-5" />
+              </span>
+              <span className="mt-4 text-base font-bold text-slate-900">
+                {t(service.labelKey)}
+              </span>
+              <span className="mt-1 text-sm leading-5 text-slate-700">
+                {t(service.descriptionKey)}
+              </span>
+              <span className="mt-auto flex w-full flex-wrap items-center justify-between gap-2 pt-4 text-xs font-semibold text-slate-800">
+                <span>{t(service.timeframeKey)}</span>
+                {role === 'resident' && (
+                  <span className="rounded-sm border border-slate-400 bg-slate-100 px-2 py-1 text-slate-900">
+                    {t('dashboard.feeFree')}
+                  </span>
+                )}
+              </span>
             </button>
           ))}
         </div>
@@ -323,18 +356,18 @@ export default function DashboardOverview({ onNavigate }) {
       >
         <section
           aria-labelledby="recent-activity-heading"
-          className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+          className="bc-card min-w-0 overflow-hidden"
         >
-          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+          <div className="flex items-center justify-between border-b border-slate-300 px-5 py-4">
             <div>
               <h2 id="recent-activity-heading" className="text-base font-semibold text-slate-900">
                 {t(role === 'resident' ? 'role.mySubmittedReports' : 'dashboard.recentActivity')}
               </h2>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-700">
                 {t(role === 'resident' ? 'role.myReportsDetail' : 'dashboard.latestRecords')}
               </p>
             </div>
-            <span className="hidden rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 sm:inline-flex">
+            <span className="hidden rounded-sm border border-slate-300 bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-800 sm:inline-flex">
               {t(
                 lang === 'en' && visibleActivities.length === 1
                   ? 'dashboard.recordCountSingle'
@@ -344,8 +377,8 @@ export default function DashboardOverview({ onNavigate }) {
             </span>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] divide-y divide-slate-100 text-left">
-              <thead className="bg-slate-50/80">
+            <table className="bc-table min-w-[760px]">
+              <thead>
                 <tr>
                   {[
                     'dashboard.referenceId',
@@ -357,7 +390,7 @@ export default function DashboardOverview({ onNavigate }) {
                   ].map(
                     (heading) => (
                       <th
-                        className="whitespace-nowrap px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-slate-500 first:pl-5 last:pr-5"
+                        className="whitespace-nowrap px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-slate-700 first:pl-5 last:pr-5"
                         key={heading}
                         scope="col"
                       >
@@ -367,32 +400,32 @@ export default function DashboardOverview({ onNavigate }) {
                   )}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody>
                 {visibleActivities.map((activity) => (
-                  <tr className="transition hover:bg-slate-50/70" key={activity.reference}>
-                    <td className="whitespace-nowrap px-4 py-3.5 pl-5 text-xs font-semibold text-navy-700">
+                  <tr className="transition hover:bg-slate-100" key={activity.reference}>
+                    <td className="whitespace-nowrap px-4 py-3.5 pl-5 text-xs font-bold text-[#0F2942]">
                       {activity.reference}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3.5 text-xs text-slate-600">
+                    <td className="whitespace-nowrap px-4 py-3.5 text-xs text-slate-800">
                       {t(activity.categoryKey)}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3.5 text-sm font-medium text-slate-800">
                       {activity.resident}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3.5 text-xs text-slate-600">
+                    <td className="whitespace-nowrap px-4 py-3.5 text-xs text-slate-800">
                       {activity.purok}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3.5">
                       <StatusBadge status={activity.status} t={t} />
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3.5 pr-5 text-xs text-slate-500">
+                    <td className="whitespace-nowrap px-4 py-3.5 pr-5 text-xs text-slate-700">
                       {formatActivityDate(activity.dateValue, lang)}
                     </td>
                   </tr>
                 ))}
                 {visibleActivities.length === 0 && (
                   <tr>
-                    <td className="px-5 py-8 text-center text-sm text-slate-500" colSpan={6}>
+                    <td className="px-5 py-8 text-center text-sm text-slate-700" colSpan={6}>
                       {t('dashboard.noRecords')}
                     </td>
                   </tr>
@@ -400,7 +433,7 @@ export default function DashboardOverview({ onNavigate }) {
               </tbody>
             </table>
           </div>
-          <div className="border-t border-slate-100 px-5 py-3 text-xs text-slate-500">
+          <div className="border-t border-slate-300 px-5 py-3 text-xs text-slate-700">
             {t('dashboard.liveRecords')}
           </div>
         </section>
@@ -408,46 +441,61 @@ export default function DashboardOverview({ onNavigate }) {
         {role !== 'resident' && (
           <aside
             aria-labelledby="follow-ups-heading"
-            className="rounded-xl border border-slate-200 bg-white shadow-sm"
+            className="bc-card"
           >
-          <div className="border-b border-slate-100 px-5 py-4">
+          <div className="border-b border-slate-300 px-5 py-4">
             <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+              <span className="flex h-8 w-8 items-center justify-center rounded-md bg-[#0F2942] text-white">
                 <Icon name="clock" className="h-4 w-4" />
               </span>
               <div>
-                <h2 id="follow-ups-heading" className="text-sm font-semibold text-slate-900">
+                <h2 id="follow-ups-heading" className="text-sm font-bold text-slate-900">
                   {t('dashboard.priorityFollowUps')}
                 </h2>
-                <p className="text-xs text-slate-500">{t('dashboard.scheduledReminders')}</p>
+                <p className="text-xs text-slate-700">{t('dashboard.scheduledReminders')}</p>
               </div>
             </div>
           </div>
-          <ol className="divide-y divide-slate-100 px-5">
+          <ol className="divide-y divide-slate-300 px-5">
             {followUps.map((followUp) => (
               <li className="flex gap-3 py-4" key={`${followUp.time}-${followUp.title}`}>
                 <span
-                  className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
-                    followUp.tone === 'amber' ? 'bg-amber-500' : 'bg-teal-500'
-                  }`}
+                  className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0F2942]"
                 />
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-slate-500">{followUp.time}</p>
-                  <p className="mt-1 text-sm font-medium text-slate-800">{t(followUp.titleKey)}</p>
-                  <p className="mt-1 text-xs text-slate-500">{followUp.detail}</p>
+                  <p className="text-xs font-semibold text-slate-700">{followUp.time}</p>
+                  <p className="mt-1 text-sm font-semibold text-slate-900">{t(followUp.titleKey)}</p>
+                  <p className="mt-1 text-xs text-slate-700">{followUp.detail}</p>
                 </div>
-                <Icon name="arrow" className="ml-auto mt-1 h-4 w-4 shrink-0 text-slate-300" />
+                <Icon name="arrow" className="ml-auto mt-1 h-4 w-4 shrink-0 text-slate-600" />
               </li>
             ))}
           </ol>
-          <div className="border-t border-slate-100 px-5 py-3">
-            <p className="text-[11px] leading-5 text-slate-500">
+          <div className="border-t border-slate-300 px-5 py-3">
+            <p className="text-[11px] leading-5 text-slate-700">
               {t('dashboard.privacyNote')}
             </p>
           </div>
           </aside>
         )}
       </div>
+      <section aria-labelledby="charter-heading" className="bc-card p-5">
+        <h2 id="charter-heading" className="text-base font-bold text-[#0F2942]">
+          {t('dashboard.charterTitle')}
+        </h2>
+        <p className="mt-1 text-sm text-slate-700">{t('dashboard.charterIntro')}</p>
+        <dl className="mt-4 grid gap-3 md:grid-cols-3">
+          {[
+            'dashboard.timeVawc',
+            'dashboard.timeBlotter',
+            'dashboard.timeAssistanceVerification',
+          ].map((key) => (
+            <div className="rounded-md border border-slate-300 bg-white p-4" key={key}>
+              <dt className="text-sm font-semibold leading-5 text-slate-900">{t(key)}</dt>
+            </div>
+          ))}
+        </dl>
+      </section>
     </section>
   );
 }
