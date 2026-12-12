@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useRole } from '../context/RoleContext';
 
@@ -8,6 +8,15 @@ const categories = [
   { value: 'Financial Aid', labelKey: 'assistance.categoryFinancial' },
   { value: 'Burial Assistance', labelKey: 'assistance.categoryBurial' },
   { value: 'Certificate of Indigency', labelKey: 'assistance.categoryIndigency' },
+];
+
+const requestDocumentOptions = [
+  { name: 'Valid Government / Barangay ID', labelKey: 'assistance.form.documentId' },
+  { name: 'Barangay Indigency / Proof of Residency', labelKey: 'assistance.form.documentResidency' },
+  {
+    name: 'Medical Abstract / Hospital Bill / Death Certificate',
+    labelKey: 'assistance.form.documentSupporting',
+  },
 ];
 
 const statuses = [
@@ -42,6 +51,9 @@ const documentKeys = {
   'Medical Abstract / Receipt': 'assistance.docMedical',
   'Death Certificate / Funeral Receipt': 'assistance.docDeath',
   'Completed Request Form': 'assistance.docApplication',
+  'Valid Government / Barangay ID': 'assistance.form.documentId',
+  'Barangay Indigency / Proof of Residency': 'assistance.form.documentResidency',
+  'Medical Abstract / Hospital Bill / Death Certificate': 'assistance.form.documentSupporting',
 };
 
 const remarksKeys = {
@@ -144,6 +156,18 @@ const initialRequests = [
   },
 ];
 
+function createInitialRequestForm(residentName = '', purok = '') {
+  return {
+    category: '',
+    resident: residentName,
+    purok,
+    contact: '',
+    amount: '',
+    purpose: '',
+    documents: [],
+  };
+}
+
 function Icon({ name, className = 'h-5 w-5' }) {
   const paths = {
     assistance: (
@@ -211,7 +235,15 @@ export default function CommunityAssistance() {
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
   const [expandedRequestId, setExpandedRequestId] = useState(null);
-  const [showRequestNotice, setShowRequestNotice] = useState(false);
+  const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
+  const [requestForm, setRequestForm] = useState(() =>
+    createInitialRequestForm(role === 'resident' ? currentUser.name : '', role === 'resident' ? 'Purok 3' : ''),
+  );
+  const [formErrors, setFormErrors] = useState({});
+  const [successRequestId, setSuccessRequestId] = useState('');
+  const requestTriggerRef = useRef(null);
+  const requestDialogRef = useRef(null);
+  const firstFormFieldRef = useRef(null);
 
   const roleRequests = useMemo(
     () =>
@@ -295,6 +327,160 @@ export default function CommunityAssistance() {
     );
   }
 
+  useEffect(() => {
+    if (!isRequestModalOpen) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    firstFormFieldRef.current?.focus();
+
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') {
+        setIsRequestModalOpen(false);
+        return;
+      }
+
+      if (event.key !== 'Tab') return;
+      const focusableElements = requestDialogRef.current?.querySelectorAll(
+        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])',
+      );
+      if (!focusableElements?.length) return;
+
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+      if (event.shiftKey && document.activeElement === firstElement) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && document.activeElement === lastElement) {
+        event.preventDefault();
+        firstElement.focus();
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+      requestTriggerRef.current?.focus();
+    };
+  }, [isRequestModalOpen]);
+
+  function openRequestModal() {
+    setRequestForm(
+      createInitialRequestForm(
+        role === 'resident' ? currentUser.name : '',
+        role === 'resident' ? 'Purok 3' : '',
+      ),
+    );
+    setFormErrors({});
+    setIsRequestModalOpen(true);
+  }
+
+  function updateFormField(field, value) {
+    setRequestForm((currentForm) => ({ ...currentForm, [field]: value }));
+    setFormErrors((currentErrors) => {
+      if (!currentErrors[field]) return currentErrors;
+      const nextErrors = { ...currentErrors };
+      delete nextErrors[field];
+      return nextErrors;
+    });
+  }
+
+  function updateRequestCategory(category) {
+    setRequestForm((currentForm) => ({
+      ...currentForm,
+      category,
+      amount:
+        category === 'Certificate of Indigency'
+          ? '0'
+          : currentForm.category === 'Certificate of Indigency'
+            ? ''
+            : currentForm.amount,
+    }));
+    setFormErrors((currentErrors) => {
+      const nextErrors = { ...currentErrors };
+      delete nextErrors.category;
+      delete nextErrors.amount;
+      return nextErrors;
+    });
+  }
+
+  function toggleDocument(documentName) {
+    const documents = requestForm.documents.includes(documentName)
+      ? requestForm.documents.filter((name) => name !== documentName)
+      : [...requestForm.documents, documentName];
+    updateFormField('documents', documents);
+  }
+
+  function validateRequestForm() {
+    const errors = {};
+    if (!requestForm.category) errors.category = 'assistance.form.validation.category';
+    if (requestForm.resident.trim().length < 3) {
+      errors.resident = 'assistance.form.validation.resident';
+    }
+    if (!requestForm.purok) errors.purok = 'assistance.form.validation.purok';
+    if (!/^09\d{9}$/.test(requestForm.contact.trim())) {
+      errors.contact = 'assistance.form.validation.contact';
+    }
+    if (
+      requestForm.category !== 'Certificate of Indigency' &&
+      (!Number.isFinite(Number(requestForm.amount)) || Number(requestForm.amount) <= 0)
+    ) {
+      errors.amount = 'assistance.form.validation.amount';
+    }
+    if (requestForm.purpose.trim().length < 15) {
+      errors.purpose = 'assistance.form.validation.purpose';
+    }
+    if (requestForm.documents.length === 0) {
+      errors.documents = 'assistance.form.validation.documents';
+    }
+    return errors;
+  }
+
+  function handleRequestSubmit(event) {
+    event.preventDefault();
+    const errors = validateRequestForm();
+    setFormErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
+    const currentYear = new Date().getFullYear();
+    const maxSequence = requests.reduce((max, request) => {
+      const match = request.id.match(/^AST-(\d{4})-(\d+)$/);
+      return match && Number(match[1]) === currentYear
+        ? Math.max(max, Number(match[2]))
+        : max;
+    }, 0);
+    const id = `AST-${currentYear}-${String(maxSequence + 1).padStart(3, '0')}`;
+    const locale = lang === 'tl' ? 'fil-PH' : 'en-PH';
+    const date = new Intl.DateTimeFormat(locale, {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    }).format(new Date());
+    const newRequest = {
+      id,
+      category: requestForm.category,
+      resident: requestForm.resident.trim(),
+      purok: requestForm.purok,
+      amount:
+        requestForm.category === 'Certificate of Indigency'
+          ? 0
+          : Number(requestForm.amount),
+      purpose: requestForm.purpose.trim(),
+      date,
+      status: 'Pending',
+      documents: requestForm.documents.map((name) => ({ name, received: true })),
+    };
+
+    setRequests((currentRequests) => [newRequest, ...currentRequests]);
+    setCategoryFilter('All');
+    setStatusFilter('All');
+    setSearch('');
+    setExpandedRequestId(null);
+    setSuccessRequestId(id);
+    setIsRequestModalOpen(false);
+  }
+
   function formatAmount(amount) {
     if (!amount) return null;
     return new Intl.NumberFormat(lang === 'tl' ? 'fil-PH' : 'en-PH', {
@@ -302,6 +488,11 @@ export default function CommunityAssistance() {
       currency: 'PHP',
       maximumFractionDigits: 0,
     }).format(amount);
+  }
+
+  function translatePurpose(purpose) {
+    const translationKey = purposeKeys[purpose];
+    return translationKey ? t(translationKey) : purpose;
   }
 
   function renderActions(request) {
@@ -329,6 +520,7 @@ export default function CommunityAssistance() {
   }
 
   return (
+    <Fragment>
     <section className="mx-auto max-w-[1440px] space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
@@ -394,7 +586,8 @@ export default function CommunityAssistance() {
             </label>
             <button
               className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-navy-700 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-navy-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
-              onClick={() => setShowRequestNotice((showing) => !showing)}
+              onClick={openRequestModal}
+              ref={requestTriggerRef}
               type="button"
             >
               <Icon name="assistance" className="h-[18px] w-[18px]" />
@@ -439,17 +632,17 @@ export default function CommunityAssistance() {
           </label>
         </div>
 
-        {showRequestNotice && (
+        {successRequestId && (
           <div
             aria-live="polite"
-            className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-800"
+            className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
             role="status"
           >
-            <span>{t('assistance.placeholderNotice')}</span>
+            <span>{t('assistance.form.success', { id: successRequestId })}</span>
             <button
-              aria-label={t('assistance.dismissNotice')}
-              className="shrink-0 rounded p-1 hover:bg-teal-100"
-              onClick={() => setShowRequestNotice(false)}
+              aria-label={t('assistance.form.dismissSuccess')}
+              className="shrink-0 rounded p-1 hover:bg-emerald-100"
+              onClick={() => setSuccessRequestId('')}
               type="button"
             >
               <Icon name="close" className="h-4 w-4" />
@@ -524,7 +717,7 @@ export default function CommunityAssistance() {
                           </p>
                         )}
                         <p className={`${request.amount > 0 ? 'mt-1' : ''} text-xs leading-5 text-slate-500`}>
-                          {t(purposeKeys[request.purpose])}
+                          {translatePurpose(request.purpose)}
                         </p>
                       </td>
                       <td className="whitespace-nowrap px-4 py-4 text-xs text-slate-600">
@@ -566,7 +759,7 @@ export default function CommunityAssistance() {
                                 {t(categories.find((category) => category.value === request.category)?.labelKey)}
                               </p>
                               <p className="mt-1 text-sm text-slate-600">
-                                {t(purposeKeys[request.purpose])}
+                                {translatePurpose(request.purpose)}
                               </p>
                               {request.amount > 0 && (
                                 <p className="mt-2 text-sm font-semibold text-navy-700">
@@ -646,5 +839,306 @@ export default function CommunityAssistance() {
         </div>
       </section>
     </section>
+    {isRequestModalOpen && (
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 sm:p-6"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) setIsRequestModalOpen(false);
+        }}
+      >
+        <section
+          ref={requestDialogRef}
+          aria-labelledby="assistance-form-title"
+          aria-describedby="assistance-form-description"
+          aria-modal="true"
+          className="max-h-[calc(100vh-1.5rem)] w-full max-w-3xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl sm:max-h-[calc(100vh-3rem)]"
+          role="dialog"
+        >
+          <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-100 bg-white px-5 py-4 sm:px-7">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-teal-700">
+                {t('title.brandline')}
+              </p>
+              <h2 id="assistance-form-title" className="mt-1 text-lg font-bold text-slate-900">
+                {t('assistance.form.title')}
+              </h2>
+              <p id="assistance-form-description" className="mt-1 text-sm text-slate-500">
+                {t('assistance.form.description')}
+              </p>
+            </div>
+            <button
+              aria-label={t('assistance.form.close')}
+              className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
+              onClick={() => setIsRequestModalOpen(false)}
+              type="button"
+            >
+              <Icon name="close" className="h-5 w-5" />
+            </button>
+          </div>
+
+          <form
+            className="space-y-5 px-5 py-5 sm:px-7 sm:py-6"
+            noValidate
+            onSubmit={handleRequestSubmit}
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="text-sm font-medium text-slate-700">
+                {t('assistance.form.category')} <span className="text-rose-600">*</span>
+                <select
+                  aria-describedby={formErrors.category ? 'assistance-category-error' : undefined}
+                  aria-invalid={Boolean(formErrors.category)}
+                  className={`mt-1.5 h-11 w-full rounded-lg border bg-white px-3 text-sm outline-none focus:ring-2 ${
+                    formErrors.category
+                      ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
+                      : 'border-slate-300 text-slate-800 focus:border-teal-600 focus:ring-teal-100'
+                  }`}
+                  onChange={(event) => updateRequestCategory(event.target.value)}
+                  ref={firstFormFieldRef}
+                  required
+                  value={requestForm.category}
+                >
+                  <option value="">{t('assistance.form.selectCategory')}</option>
+                  {categories.filter((category) => category.value !== 'All').map((category) => (
+                    <option key={category.value} value={category.value}>
+                      {t(category.labelKey)}
+                    </option>
+                  ))}
+                </select>
+                {formErrors.category && (
+                  <span
+                    className="mt-1 block text-xs font-normal text-rose-700"
+                    id="assistance-category-error"
+                  >
+                    {t(formErrors.category)}
+                  </span>
+                )}
+              </label>
+
+              <label className="text-sm font-medium text-slate-700">
+                {t('assistance.form.applicant')} <span className="text-rose-600">*</span>
+                <input
+                  aria-describedby={
+                    formErrors.resident
+                      ? 'assistance-applicant-error'
+                      : role === 'resident'
+                        ? 'assistance-applicant-hint'
+                        : undefined
+                  }
+                  aria-invalid={Boolean(formErrors.resident)}
+                  autoComplete="name"
+                  className={`mt-1.5 h-11 w-full rounded-lg border px-3 text-sm text-slate-800 outline-none focus:ring-2 ${
+                    formErrors.resident
+                      ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
+                      : 'border-slate-300 focus:border-teal-600 focus:ring-teal-100'
+                  } ${role === 'resident' ? 'bg-slate-50' : 'bg-white'}`}
+                  minLength={3}
+                  onChange={(event) => updateFormField('resident', event.target.value)}
+                  readOnly={role === 'resident'}
+                  required
+                  value={requestForm.resident}
+                />
+                {role === 'resident' && (
+                  <span className="mt-1 block text-xs font-normal text-slate-500" id="assistance-applicant-hint">
+                    {t('assistance.form.applicantLocked', { name: currentUser.name })}
+                  </span>
+                )}
+                {formErrors.resident && (
+                  <span
+                    className="mt-1 block text-xs font-normal text-rose-700"
+                    id="assistance-applicant-error"
+                  >
+                    {t(formErrors.resident)}
+                  </span>
+                )}
+              </label>
+
+              <label className="text-sm font-medium text-slate-700">
+                {t('assistance.form.purok')} <span className="text-rose-600">*</span>
+                <select
+                  aria-describedby={formErrors.purok ? 'assistance-purok-error' : undefined}
+                  aria-invalid={Boolean(formErrors.purok)}
+                  className={`mt-1.5 h-11 w-full rounded-lg border bg-white px-3 text-sm outline-none focus:ring-2 ${
+                    formErrors.purok
+                      ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
+                      : 'border-slate-300 text-slate-800 focus:border-teal-600 focus:ring-teal-100'
+                  }`}
+                  onChange={(event) => updateFormField('purok', event.target.value)}
+                  required
+                  value={requestForm.purok}
+                >
+                  <option value="">{t('assistance.form.selectPurok')}</option>
+                  {Array.from({ length: 7 }, (_, index) => `Purok ${index + 1}`).map((purok) => (
+                    <option key={purok} value={purok}>{purok}</option>
+                  ))}
+                </select>
+                {formErrors.purok && (
+                  <span className="mt-1 block text-xs font-normal text-rose-700" id="assistance-purok-error">
+                    {t(formErrors.purok)}
+                  </span>
+                )}
+              </label>
+
+              <label className="text-sm font-medium text-slate-700">
+                {t('assistance.form.contact')} <span className="text-rose-600">*</span>
+                <input
+                  aria-describedby={formErrors.contact ? 'assistance-contact-error' : 'assistance-contact-hint'}
+                  aria-invalid={Boolean(formErrors.contact)}
+                  autoComplete="tel"
+                  className={`mt-1.5 h-11 w-full rounded-lg border px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:ring-2 ${
+                    formErrors.contact
+                      ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
+                      : 'border-slate-300 focus:border-teal-600 focus:ring-teal-100'
+                  }`}
+                  inputMode="numeric"
+                  maxLength={11}
+                  onChange={(event) => updateFormField('contact', event.target.value)}
+                  pattern="09[0-9]{9}"
+                  placeholder="09171234567"
+                  required
+                  type="tel"
+                  value={requestForm.contact}
+                />
+                <span className="mt-1 block text-xs font-normal text-slate-500" id="assistance-contact-hint">
+                  {t('assistance.form.contactHint')}
+                </span>
+                {formErrors.contact && (
+                  <span className="mt-1 block text-xs font-normal text-rose-700" id="assistance-contact-error">
+                    {t(formErrors.contact)}
+                  </span>
+                )}
+              </label>
+
+              <label className="text-sm font-medium text-slate-700 sm:col-span-2">
+                {t('assistance.form.amount')}
+                {requestForm.category !== 'Certificate of Indigency' && (
+                  <span className="text-rose-600"> *</span>
+                )}
+                <div className="relative mt-1.5">
+                  <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-slate-500">
+                    PHP
+                  </span>
+                  <input
+                    aria-describedby={
+                      formErrors.amount
+                        ? 'assistance-amount-error'
+                        : requestForm.category === 'Certificate of Indigency'
+                          ? 'assistance-amount-hint'
+                          : undefined
+                    }
+                    aria-invalid={Boolean(formErrors.amount)}
+                    className={`h-11 w-full rounded-lg border pl-12 pr-3 text-sm text-slate-800 outline-none focus:ring-2 ${
+                      formErrors.amount
+                        ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
+                        : 'border-slate-300 focus:border-teal-600 focus:ring-teal-100'
+                    } ${requestForm.category === 'Certificate of Indigency' ? 'bg-slate-100 text-slate-500' : 'bg-white'}`}
+                    disabled={requestForm.category === 'Certificate of Indigency'}
+                    min="0.01"
+                    onChange={(event) => updateFormField('amount', event.target.value)}
+                    required={requestForm.category !== 'Certificate of Indigency'}
+                    step="0.01"
+                    type="number"
+                    value={requestForm.category === 'Certificate of Indigency' ? '0' : requestForm.amount}
+                  />
+                </div>
+                {requestForm.category === 'Certificate of Indigency' && (
+                  <span className="mt-1 block text-xs font-normal text-slate-500" id="assistance-amount-hint">
+                    {t('assistance.form.amountDisabled')}
+                  </span>
+                )}
+                {formErrors.amount && (
+                  <span className="mt-1 block text-xs font-normal text-rose-700" id="assistance-amount-error">
+                    {t(formErrors.amount)}
+                  </span>
+                )}
+              </label>
+
+              <label className="text-sm font-medium text-slate-700 sm:col-span-2">
+                {t('assistance.form.purpose')} <span className="text-rose-600">*</span>
+                <textarea
+                  aria-describedby={formErrors.purpose ? 'assistance-purpose-error' : 'assistance-purpose-hint'}
+                  aria-invalid={Boolean(formErrors.purpose)}
+                  className={`mt-1.5 min-h-28 w-full rounded-lg border px-3 py-2.5 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:ring-2 ${
+                    formErrors.purpose
+                      ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
+                      : 'border-slate-300 focus:border-teal-600 focus:ring-teal-100'
+                  }`}
+                  onChange={(event) => updateFormField('purpose', event.target.value)}
+                  placeholder={t('assistance.form.purposePlaceholder')}
+                  required
+                  value={requestForm.purpose}
+                />
+                <span className="mt-1 block text-xs font-normal text-slate-500" id="assistance-purpose-hint">
+                  {t('assistance.form.purposeHint')}
+                </span>
+                {formErrors.purpose && (
+                  <span className="mt-1 block text-xs font-normal text-rose-700" id="assistance-purpose-error">
+                    {t(formErrors.purpose)}
+                  </span>
+                )}
+              </label>
+
+              <fieldset
+                aria-describedby={formErrors.documents ? 'assistance-documents-error' : undefined}
+                className="sm:col-span-2"
+              >
+                <legend className="text-sm font-medium text-slate-700">
+                  {t('assistance.form.documents')} <span className="text-rose-600">*</span>
+                </legend>
+                <p className="mt-1 text-xs text-slate-500">{t('assistance.form.documentsHint')}</p>
+                <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                  {requestDocumentOptions.map((document) => {
+                    const checked = requestForm.documents.includes(document.name);
+                    return (
+                      <label
+                        className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 text-sm transition ${
+                          checked
+                            ? 'border-teal-300 bg-teal-50 text-slate-800'
+                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                        }`}
+                        key={document.name}
+                      >
+                        <input
+                          aria-invalid={Boolean(formErrors.documents)}
+                          checked={checked}
+                          className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
+                          onChange={() => toggleDocument(document.name)}
+                          type="checkbox"
+                        />
+                        <span>{t(document.labelKey)}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+                {formErrors.documents && (
+                  <span
+                    className="mt-2 block text-xs font-normal text-rose-700"
+                    id="assistance-documents-error"
+                  >
+                    {t(formErrors.documents)}
+                  </span>
+                )}
+              </fieldset>
+            </div>
+
+            <div className="sticky bottom-0 flex flex-col-reverse gap-3 border-t border-slate-100 bg-white pt-4 sm:flex-row sm:justify-end">
+              <button
+                className="inline-flex h-11 items-center justify-center rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2"
+                onClick={() => setIsRequestModalOpen(false)}
+                type="button"
+              >
+                {t('assistance.form.cancel')}
+              </button>
+              <button
+                className="inline-flex h-11 items-center justify-center rounded-lg bg-navy-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-navy-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
+                type="submit"
+              >
+                {t('assistance.form.submit')}
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+    )}
+    </Fragment>
   );
 }
