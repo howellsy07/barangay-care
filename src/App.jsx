@@ -6,6 +6,7 @@ import CommunityAssistance from './pages/CommunityAssistance';
 import DashboardOverview from './pages/DashboardOverview';
 import IncidentReporting from './pages/IncidentReporting';
 import LoginPage from './pages/LoginPage';
+import ProtectionRecords from './pages/ProtectionRecords';
 
 function AppContent() {
   const { role, canAccess } = useRole();
@@ -17,11 +18,15 @@ function AppContent() {
 
   if (!role) return <LoginPage />;
 
+  const pageToRender = canAccess(activePage) ? activePage : 'dashboard';
+
   return (
     <Layout activePage={activePage} onNavigate={setActivePage}>
-      {activePage === 'incidents' ? (
+      {pageToRender === 'protection' ? (
+        <ProtectionRecords />
+      ) : pageToRender === 'incidents' ? (
         <IncidentReporting />
-      ) : activePage === 'assistance' ? (
+      ) : pageToRender === 'assistance' ? (
         <CommunityAssistance />
       ) : (
         <DashboardOverview />
