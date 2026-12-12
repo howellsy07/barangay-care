@@ -7,6 +7,7 @@ import DashboardOverview from './pages/DashboardOverview';
 import IncidentReporting from './pages/IncidentReporting';
 import LoginPage from './pages/LoginPage';
 import ProtectionRecords from './pages/ProtectionRecords';
+import ResidentDirectory from './pages/ResidentDirectory';
 
 function AppContent() {
   const { role, canAccess } = useRole();
@@ -22,7 +23,9 @@ function AppContent() {
 
   return (
     <Layout activePage={activePage} onNavigate={setActivePage}>
-      {pageToRender === 'protection' ? (
+      {pageToRender === 'residents' ? (
+        <ResidentDirectory />
+      ) : pageToRender === 'protection' ? (
         <ProtectionRecords />
       ) : pageToRender === 'incidents' ? (
         <IncidentReporting />
