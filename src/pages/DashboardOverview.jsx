@@ -286,23 +286,23 @@ export default function DashboardOverview({ onNavigate }) {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {visibleMetrics.map((metric) => (
           <article
-            className="bc-card p-5"
+            className="bc-card flex items-start gap-4 p-5"
             key={metric.labelKey}
           >
-            <div className="flex items-start justify-between gap-3">
+            <span
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${toneStyles[metric.tone]}`}
+            >
+              <Icon name={metric.icon} />
+            </span>
+            <div className="min-w-0 flex-1">
               <p className="max-w-[190px] text-sm font-bold leading-5 text-slate-900">
                 {t(metric.labelKey)}
               </p>
-              <span
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${toneStyles[metric.tone]}`}
-              >
-                <Icon name={metric.icon} />
-              </span>
+              <p className="mt-4 text-3xl font-bold tracking-tight text-slate-900">{metric.value}</p>
+              <p className="mt-1 text-xs text-slate-700">
+                {t(metric.detailKey, metric.detailValues)}
+              </p>
             </div>
-            <p className="mt-4 text-3xl font-bold tracking-tight text-slate-900">{metric.value}</p>
-            <p className="mt-1 text-xs text-slate-700">
-              {t(metric.detailKey, metric.detailValues)}
-            </p>
           </article>
         ))}
       </div>

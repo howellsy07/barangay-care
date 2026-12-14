@@ -412,18 +412,18 @@ export default function ProtectionRecords() {
             const KpiIcon = counter.icon;
             return (
               <article
-                className="bc-card flex items-center justify-between gap-3 px-4 py-4"
+                className="bc-card flex items-start gap-4 px-4 py-4"
                 key={counter.key}
               >
-                <div>
+                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${tone}`}>
+                  <KpiIcon aria-hidden="true" className="h-5 w-5" />
+                </span>
+                <div className="min-w-0 flex-1">
                   <p className="text-xs font-bold text-slate-900">{t(counter.key)}</p>
                   <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
                     {counter.value}
                   </p>
                 </div>
-                <span className={`flex h-10 w-10 items-center justify-center rounded-md ${tone}`}>
-                  <KpiIcon aria-hidden="true" className="h-5 w-5" />
-                </span>
               </article>
             );
           })}
