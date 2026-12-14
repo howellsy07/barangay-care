@@ -259,10 +259,6 @@ export default function Layout({ children, activePage, onNavigate }) {
           </div>
 
           <div className="flex items-center gap-3 sm:gap-5">
-            <span className="hidden items-center gap-2 rounded-md border border-white bg-white px-3 py-1.5 text-xs font-semibold text-[#0F2942] sm:inline-flex">
-              <span className={`h-1.5 w-1.5 rounded-full ${currentUser.dotClass}`} />
-              {t(currentUser.roleLabelKey)}
-            </span>
             <div
               aria-label={t('language.label')}
               className="inline-flex items-center rounded-md border border-white/60 bg-[#0F2942] p-0.5"
