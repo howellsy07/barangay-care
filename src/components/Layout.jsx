@@ -380,41 +380,41 @@ export default function Layout({ children, activePage, onNavigate }) {
 
         <main className="min-h-0 flex-1 overflow-y-auto bg-[#F1F5F9] p-4 sm:p-6 lg:p-8">
           {children}
-          <footer
-            aria-label={t('footer.heading')}
-            className="mt-8 border-t-4 border-[#D97706] bg-[#0F2942] px-4 py-5 text-white sm:px-6 lg:px-8"
-          >
-            <div className="mx-auto max-w-[1440px]">
-              <div className="flex flex-col justify-between gap-3 border-b border-white/30 pb-4 sm:flex-row sm:items-center">
-                <div>
-                  <p className="text-sm font-bold">{t('footer.heading')}</p>
-                  <p className="mt-1 text-xs text-slate-200">{t('footer.tenantLabel')}</p>
-                </div>
-                <span className="w-fit rounded-sm border border-white bg-white px-3 py-1.5 text-xs font-bold text-[#0F2942]">
-                  {selectedBarangay}
-                </span>
-              </div>
-              <div className="grid gap-4 pt-4 sm:grid-cols-2">
-                <section>
-                  <h2 className="text-xs font-bold uppercase tracking-wide text-white">
-                    {t('footer.privacyTitle')}
-                  </h2>
-                  <p className="mt-1 text-xs leading-5 text-slate-100">
-                    {t('footer.privacyNotice')}
-                  </p>
-                </section>
-                <section>
-                  <h2 className="text-xs font-bold uppercase tracking-wide text-white">
-                    {t('footer.charterTitle')}
-                  </h2>
-                  <p className="mt-1 text-xs leading-5 text-slate-100">
-                    {t('footer.charterHotline')}
-                  </p>
-                </section>
-              </div>
-            </div>
-          </footer>
         </main>
+        <footer
+          aria-label={t('footer.heading')}
+          className="mt-auto w-full rounded-none border-t-4 border-[#D97706] bg-[#0F2942] px-4 py-5 text-white sm:px-6 lg:px-8"
+        >
+          <div className="mx-auto max-w-[1440px]">
+            <div className="flex flex-col justify-between gap-3 border-b border-white/30 pb-4 sm:flex-row sm:items-center">
+              <div>
+                <p className="text-sm font-bold">{t('footer.heading')}</p>
+                <p className="mt-1 text-xs text-slate-200">{t('footer.tenantLabel')}</p>
+              </div>
+              <span className="w-fit rounded-sm border border-white bg-white px-3 py-1.5 text-xs font-bold text-[#0F2942]">
+                {selectedBarangay}
+              </span>
+            </div>
+            <div className="grid gap-4 pt-4 sm:grid-cols-2">
+              <section>
+                <h2 className="text-xs font-bold uppercase tracking-wide text-white">
+                  {t('footer.privacyTitle')}
+                </h2>
+                <p className="mt-1 text-xs leading-5 text-slate-100">
+                  {t('footer.privacyNotice')}
+                </p>
+              </section>
+              <section>
+                <h2 className="text-xs font-bold uppercase tracking-wide text-white">
+                  {t('footer.charterTitle')}
+                </h2>
+                <p className="mt-1 text-xs leading-5 text-slate-100">
+                  {t('footer.charterHotline')}
+                </p>
+              </section>
+            </div>
+          </div>
+        </footer>
       </div>
       </div>
     </div>
