@@ -107,12 +107,12 @@ export default function LoginPage() {
 
         <div className="px-6 pb-7 pt-2 sm:px-8">
           <header className="text-center">
-            <img alt="BarangayCare Logo" className="h-28 w-28 object-contain mx-auto mb-3" src={logo} />
-            <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
+            <img alt="BarangayCare Logo" className="h-28 w-28 object-contain mx-auto mb-0 -mt-2" src={logo} />
+            <h1 className="-mt-2 mb-2 text-2xl font-bold tracking-tight text-slate-900">
               BarangayCare
             </h1>
             <p className="mt-1 text-sm font-medium text-[#0F2942]">{t('login.subtitle')}</p>
-            <p className="mt-5 text-lg font-semibold text-slate-900">{t('login.welcome')}</p>
+            <p className="mt-2 text-lg font-semibold text-slate-900">{t('login.welcome')}</p>
             <p className="mt-1 text-sm leading-5 text-slate-500">{t('login.instructions')}</p>
           </header>
 
