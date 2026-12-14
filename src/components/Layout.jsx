@@ -184,7 +184,7 @@ export default function Layout({ children, activePage, onNavigate }) {
   }
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[#F1F5F9] text-slate-900">
+    <div className="flex min-h-screen flex-col bg-[#F1F5F9] text-slate-900">
       <div className="flex min-h-9 items-center justify-between gap-2 border-b border-white/20 bg-[#0F2942] px-3 py-1 text-[10px] font-medium text-white sm:px-6 sm:text-xs">
         <p className="min-w-0 flex-1 truncate">{t('tenant.masthead')}</p>
         <span
@@ -195,7 +195,7 @@ export default function Layout({ children, activePage, onNavigate }) {
           {selectedBarangay}
         </span>
       </div>
-      <div className="flex min-h-0 flex-1">
+      <div className="flex flex-1">
       <aside
         className={`relative hidden shrink-0 flex-col bg-[#0F2942] transition-[width] duration-200 lg:flex ${
           sidebarCollapsed ? 'w-[76px]' : 'w-[260px]'
@@ -378,43 +378,43 @@ export default function Layout({ children, activePage, onNavigate }) {
           </div>
         </header>
 
-        <main className="min-h-0 flex-1 overflow-y-auto bg-[#F1F5F9] p-4 sm:p-6 lg:p-8">
-          {children}
-        </main>
-        <footer
-          aria-label={t('footer.heading')}
-          className="mt-auto w-full rounded-none border-t-4 border-[#D97706] bg-[#0F2942] px-4 py-5 text-white sm:px-6 lg:px-8"
-        >
-          <div className="mx-auto max-w-[1440px]">
-            <div className="flex flex-col justify-between gap-3 border-b border-white/30 pb-4 sm:flex-row sm:items-center">
-              <div>
-                <p className="text-sm font-bold">{t('footer.heading')}</p>
-                <p className="mt-1 text-xs text-slate-200">{t('footer.tenantLabel')}</p>
+        <main className="flex flex-1 flex-col bg-[#F1F5F9]">
+          <div className="p-4 sm:p-6 lg:p-8">{children}</div>
+          <footer
+            aria-label={t('footer.heading')}
+            className="mt-auto mx-0 mb-0 w-full rounded-none border-t-4 border-[#D97706] bg-[#0F2942] px-4 py-5 text-white sm:px-6 lg:px-8"
+          >
+            <div className="mx-auto max-w-[1440px]">
+              <div className="flex flex-col justify-between gap-3 border-b border-white/30 pb-4 sm:flex-row sm:items-center">
+                <div>
+                  <p className="text-sm font-bold">{t('footer.heading')}</p>
+                  <p className="mt-1 text-xs text-slate-200">{t('footer.tenantLabel')}</p>
+                </div>
+                <span className="w-fit rounded-sm border border-white bg-white px-3 py-1.5 text-xs font-bold text-[#0F2942]">
+                  {selectedBarangay}
+                </span>
               </div>
-              <span className="w-fit rounded-sm border border-white bg-white px-3 py-1.5 text-xs font-bold text-[#0F2942]">
-                {selectedBarangay}
-              </span>
+              <div className="grid gap-4 pt-4 sm:grid-cols-2">
+                <section>
+                  <h2 className="text-xs font-bold uppercase tracking-wide text-white">
+                    {t('footer.privacyTitle')}
+                  </h2>
+                  <p className="mt-1 text-xs leading-5 text-slate-100">
+                    {t('footer.privacyNotice')}
+                  </p>
+                </section>
+                <section>
+                  <h2 className="text-xs font-bold uppercase tracking-wide text-white">
+                    {t('footer.charterTitle')}
+                  </h2>
+                  <p className="mt-1 text-xs leading-5 text-slate-100">
+                    {t('footer.charterHotline')}
+                  </p>
+                </section>
+              </div>
             </div>
-            <div className="grid gap-4 pt-4 sm:grid-cols-2">
-              <section>
-                <h2 className="text-xs font-bold uppercase tracking-wide text-white">
-                  {t('footer.privacyTitle')}
-                </h2>
-                <p className="mt-1 text-xs leading-5 text-slate-100">
-                  {t('footer.privacyNotice')}
-                </p>
-              </section>
-              <section>
-                <h2 className="text-xs font-bold uppercase tracking-wide text-white">
-                  {t('footer.charterTitle')}
-                </h2>
-                <p className="mt-1 text-xs leading-5 text-slate-100">
-                  {t('footer.charterHotline')}
-                </p>
-              </section>
-            </div>
-          </div>
-        </footer>
+          </footer>
+        </main>
       </div>
       </div>
     </div>
