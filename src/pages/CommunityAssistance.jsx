@@ -458,7 +458,7 @@ export default function CommunityAssistance() {
               key={counter.labelKey}
             >
               <div>
-                <p className="text-xs font-medium text-slate-700">{t(counter.labelKey)}</p>
+                <p className="text-xs font-bold text-slate-900">{t(counter.labelKey)}</p>
                 <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
                   {counter.value}
                 </p>
@@ -552,7 +552,7 @@ export default function CommunityAssistance() {
       >
         <div className="flex items-center justify-between gap-3 border-b border-slate-300 px-5 py-4">
           <div>
-            <h2 id="assistance-requests-heading" className="text-base font-semibold text-[#0F2942]">
+            <h2 id="assistance-requests-heading" className="text-base font-bold text-slate-900">
               {t(role === 'resident' ? 'assistance.residentTableTitle' : 'assistance.tableTitle')}
             </h2>
             <p className="mt-1 text-xs text-slate-700">
@@ -588,7 +588,7 @@ export default function CommunityAssistance() {
                   'assistance.detailsTitle',
                 ].map((heading) => (
                   <th
-                    className="whitespace-nowrap px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-slate-700 first:pl-5 last:pr-5"
+                    className="whitespace-nowrap px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-slate-800 first:pl-5 last:pr-5"
                     key={heading}
                     scope="col"
                   >
@@ -656,7 +656,7 @@ export default function CommunityAssistance() {
                         <td className="bg-slate-100 px-5 py-5" colSpan={detailColumnCount}>
                           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
                             <div>
-                              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
+                              <h3 className="text-base font-bold uppercase tracking-wide text-slate-900">
                                 {t('assistance.detailsTitle')}
                               </h3>
                               <p className="mt-2 text-sm font-medium text-slate-800">
@@ -672,7 +672,7 @@ export default function CommunityAssistance() {
                               )}
                             </div>
                             <div>
-                              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
+                              <h3 className="text-base font-bold uppercase tracking-wide text-slate-900">
                                 {t('assistance.requiredDocuments')}
                               </h3>
                               <ul className="mt-2 space-y-2">
@@ -707,7 +707,7 @@ export default function CommunityAssistance() {
                               </ul>
                             </div>
                             <div className="lg:min-w-[180px]">
-                              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
+                              <h3 className="text-base font-bold uppercase tracking-wide text-slate-900">
                                 {t('assistance.deskRemarks')}
                               </h3>
                               <p className="mt-2 max-w-xs text-sm leading-6 text-slate-700">
@@ -775,7 +775,7 @@ export default function CommunityAssistance() {
               <p className="text-xs font-semibold uppercase tracking-wide text-[#0F2942]">
                 {t('title.brandline')}
               </p>
-              <h2 id="assistance-form-title" className="mt-1 text-lg font-bold text-[#0F2942]">
+              <h2 id="assistance-form-title" className="mt-1 text-lg font-bold text-slate-900">
                 {t('assistance.form.title')}
               </h2>
               <p id="assistance-form-description" className="mt-1 text-sm text-slate-700">

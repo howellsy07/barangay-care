@@ -412,7 +412,7 @@ export default function ProtectionRecords() {
                 key={counter.key}
               >
                 <div>
-                  <p className="text-xs font-medium text-slate-700">{t(counter.key)}</p>
+                  <p className="text-xs font-bold text-slate-900">{t(counter.key)}</p>
                   <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
                     {counter.value}
                   </p>
@@ -490,7 +490,7 @@ export default function ProtectionRecords() {
         >
           <div className="flex items-center justify-between gap-3 border-b border-slate-300 px-5 py-4">
             <div>
-              <h2 id="protection-cases-heading" className="text-base font-semibold text-[#0F2942]">
+              <h2 id="protection-cases-heading" className="text-base font-bold text-slate-900">
                 {t('protection.tableTitle')}
               </h2>
               <p className="mt-1 text-xs text-slate-700">
@@ -520,7 +520,7 @@ export default function ProtectionRecords() {
                     'protection.details',
                   ].map((key) => (
                     <th
-                      className="whitespace-nowrap px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-slate-700 first:pl-5 last:pr-5"
+                      className="whitespace-nowrap px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-slate-800 first:pl-5 last:pr-5"
                       key={key}
                       scope="col"
                     >
@@ -659,7 +659,7 @@ export default function ProtectionRecords() {
               </div>
 
               <section>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
+                <h3 className="text-base font-bold uppercase tracking-wide text-slate-900">
                   {t('protection.narrative')}
                 </h3>
                 {role === 'staff' && selectedCase.isSensitive ? (
@@ -675,7 +675,7 @@ export default function ProtectionRecords() {
               </section>
 
               <section>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
+                <h3 className="text-base font-bold uppercase tracking-wide text-slate-900">
                   {t('protection.referralTracking')}
                 </h3>
                 {role === 'protection' ? (
@@ -701,7 +701,7 @@ export default function ProtectionRecords() {
               </section>
 
               <section>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
+                <h3 className="text-base font-bold uppercase tracking-wide text-slate-900">
                   {t('protection.interventionNotes')}
                 </h3>
                 {role === 'protection' ? (
@@ -789,7 +789,7 @@ export default function ProtectionRecords() {
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#0F2942]">
                   {t('protection.confidentiality')}
                 </p>
-                <h2 id="protection-referral-title" className="mt-1 text-lg font-bold text-[#0F2942]">
+                <h2 id="protection-referral-title" className="mt-1 text-lg font-bold text-slate-900">
                   {t('protection.referralTitle')}
                 </h2>
                 <p id="protection-referral-description" className="mt-1 text-sm text-slate-700">

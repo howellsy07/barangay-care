@@ -392,7 +392,7 @@ export default function IncidentReporting() {
               key={counter.labelKey}
             >
               <div>
-                <p className="text-xs font-medium text-slate-700">{t(counter.labelKey)}</p>
+                <p className="text-xs font-bold text-slate-900">{t(counter.labelKey)}</p>
                 <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
                   {counter.value}
                 </p>
@@ -485,7 +485,7 @@ export default function IncidentReporting() {
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#0F2942]">
                       {t('incident.modalEyebrow')}
                 </p>
-                <h2 id="incident-modal-title" className="mt-1 text-lg font-bold text-[#0F2942]">
+                <h2 id="incident-modal-title" className="mt-1 text-lg font-bold text-slate-900">
                       {t('incident.modalTitle')}
                 </h2>
                 <p className="mt-1 text-sm text-slate-700" id="incident-modal-description">
@@ -745,7 +745,7 @@ export default function IncidentReporting() {
       >
         <div className="flex items-center justify-between gap-3 border-b border-slate-300 px-5 py-4">
           <div>
-            <h2 id="blotter-heading" className="text-base font-semibold text-[#0F2942]">
+            <h2 id="blotter-heading" className="text-base font-bold text-slate-900">
               {t(role === 'resident' ? 'role.mySubmittedReports' : 'incident.blotterTitle')}
             </h2>
             <p className="mt-1 text-xs text-slate-700">
@@ -775,7 +775,7 @@ export default function IncidentReporting() {
                   'incident.details',
                 ].map((heading) => (
                   <th
-                    className="whitespace-nowrap px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-slate-700 first:pl-5 last:pr-5"
+                    className="whitespace-nowrap px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-slate-800 first:pl-5 last:pr-5"
                     key={heading}
                     scope="col"
                   >
@@ -851,7 +851,7 @@ export default function IncidentReporting() {
                         <td className="bg-slate-100 px-5 py-5" colSpan={7}>
                           <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
                             <div>
-                              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
+                              <h3 className="text-base font-bold uppercase tracking-wide text-slate-900">
                                 {t('incident.narrative')}
                               </h3>
                               <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-700">

@@ -356,7 +356,7 @@ export default function ResidentDirectory() {
                 key={counter.key}
               >
                 <div>
-                  <p className="text-xs font-medium text-slate-700">{t(counter.key)}</p>
+                  <p className="text-xs font-bold text-slate-900">{t(counter.key)}</p>
                   <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
                     {counter.value}
                   </p>
@@ -451,7 +451,7 @@ export default function ResidentDirectory() {
         >
           <div className="flex items-center justify-between gap-3 border-b border-slate-300 px-5 py-4">
             <div>
-              <h2 id="resident-directory-heading" className="text-base font-semibold text-[#0F2942]">
+              <h2 id="resident-directory-heading" className="text-base font-bold text-slate-900">
                 {t('directory.tableTitle')}
               </h2>
               <p className="mt-1 text-xs text-slate-700">
@@ -485,7 +485,7 @@ export default function ResidentDirectory() {
                     'directory.profile',
                   ].map((key) => (
                     <th
-                      className="whitespace-nowrap px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-slate-700 first:pl-5 last:pr-5"
+                      className="whitespace-nowrap px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-slate-800 first:pl-5 last:pr-5"
                       key={key}
                       scope="col"
                     >
@@ -613,7 +613,7 @@ export default function ResidentDirectory() {
             </div>
             <div className="space-y-5 px-5 py-5 sm:px-7">
               <section className="rounded-md border border-slate-300 bg-slate-50 p-4">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
+                <h3 className="text-base font-bold uppercase tracking-wide text-slate-900">
                   {t('directory.householdDetails')}
                 </h3>
                 <dl className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -651,7 +651,7 @@ export default function ResidentDirectory() {
               </section>
 
               <section className="rounded-md border border-slate-300 bg-white p-4">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
+                <h3 className="text-base font-bold uppercase tracking-wide text-slate-900">
                   {t('directory.contactDetails')}
                 </h3>
                 <div className="mt-3 space-y-3">
@@ -675,7 +675,7 @@ export default function ResidentDirectory() {
               </section>
 
               <section className="rounded-md border border-slate-300 bg-white p-4">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
+                <h3 className="text-base font-bold uppercase tracking-wide text-slate-900">
                   {t('directory.verificationDetails')}
                 </h3>
                 <dl className="mt-3 space-y-3">
@@ -695,7 +695,7 @@ export default function ResidentDirectory() {
               </section>
 
               <section className="rounded-md border border-slate-300 bg-white p-4">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
+                <h3 className="text-base font-bold uppercase tracking-wide text-slate-900">
                   {t('directory.quickReferences')}
                 </h3>
                 <div className="mt-3 grid grid-cols-2 gap-3">
@@ -738,7 +738,7 @@ export default function ResidentDirectory() {
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#0F2942]">
                   {t('title.brandline')}
                 </p>
-                <h2 id="resident-register-title" className="mt-1 text-lg font-bold text-[#0F2942]">
+                <h2 id="resident-register-title" className="mt-1 text-lg font-bold text-slate-900">
                   {t('directory.registerTitle')}
                 </h2>
                 <p id="resident-register-description" className="mt-1 text-sm text-slate-700">

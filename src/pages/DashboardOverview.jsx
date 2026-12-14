@@ -290,7 +290,7 @@ export default function DashboardOverview({ onNavigate }) {
             key={metric.labelKey}
           >
             <div className="flex items-start justify-between gap-3">
-              <p className="max-w-[190px] text-sm font-medium leading-5 text-slate-600">
+              <p className="max-w-[190px] text-sm font-bold leading-5 text-slate-900">
                 {t(metric.labelKey)}
               </p>
               <span
@@ -309,7 +309,7 @@ export default function DashboardOverview({ onNavigate }) {
 
       <section aria-labelledby="citizen-services-heading">
         <div className="mb-3 flex items-center justify-between">
-          <h2 id="citizen-services-heading" className="text-lg font-bold text-[#0F2942]">
+          <h2 id="citizen-services-heading" className="text-lg font-bold text-slate-900">
             {t('dashboard.servicesTitle')}
           </h2>
         </div>
@@ -354,7 +354,7 @@ export default function DashboardOverview({ onNavigate }) {
         >
           <div className="flex items-center justify-between border-b border-slate-300 px-5 py-4">
             <div>
-              <h2 id="recent-activity-heading" className="text-base font-semibold text-[#0F2942]">
+              <h2 id="recent-activity-heading" className="text-base font-bold text-slate-900">
                 {t(role === 'resident' ? 'role.mySubmittedReports' : 'dashboard.recentActivity')}
               </h2>
               <p className="mt-1 text-xs text-slate-700">
@@ -384,7 +384,7 @@ export default function DashboardOverview({ onNavigate }) {
                   ].map(
                     (heading) => (
                       <th
-                        className="whitespace-nowrap px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-slate-700 first:pl-5 last:pr-5"
+                        className="whitespace-nowrap px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-slate-800 first:pl-5 last:pr-5"
                         key={heading}
                         scope="col"
                       >
@@ -443,7 +443,7 @@ export default function DashboardOverview({ onNavigate }) {
                 <Icon name="clock" className="h-4 w-4" />
               </span>
               <div>
-                <h2 id="follow-ups-heading" className="text-sm font-bold text-[#0F2942]">
+                <h2 id="follow-ups-heading" className="text-base font-bold text-slate-900">
                   {t('dashboard.priorityFollowUps')}
                 </h2>
                 <p className="text-xs text-slate-700">{t('dashboard.scheduledReminders')}</p>
@@ -474,7 +474,7 @@ export default function DashboardOverview({ onNavigate }) {
         )}
       </div>
       <section aria-labelledby="charter-heading" className="bc-card p-5">
-        <h2 id="charter-heading" className="text-base font-bold text-[#0F2942]">
+        <h2 id="charter-heading" className="text-base font-bold text-slate-900">
           {t('dashboard.charterTitle')}
         </h2>
         <p className="mt-1 text-sm text-slate-700">{t('dashboard.charterIntro')}</p>
