@@ -384,15 +384,11 @@ export default function IncidentReporting() {
             tone: 'teal',
           },
         ].map((counter) => {
-          const iconTone = 'bg-[#0F2942] text-white';
           return (
             <article
               className="bc-card flex items-start gap-4 px-4 py-4"
               key={counter.labelKey}
             >
-              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${iconTone}`}>
-                <Icon name={counter.icon} />
-              </span>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold text-slate-900">{t(counter.labelKey)}</p>
                 <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900">

@@ -349,15 +349,11 @@ export default function ResidentDirectory() {
 
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {counters.map((counter) => {
-            const tone = 'bg-[#0F2942] text-white';
             return (
               <article
                 className="bc-card flex items-start gap-4 px-4 py-4"
                 key={counter.key}
               >
-                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${tone}`}>
-                  <Icon name={counter.icon} />
-                </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-bold text-slate-900">{t(counter.key)}</p>
                   <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900">

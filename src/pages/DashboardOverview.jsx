@@ -289,11 +289,6 @@ export default function DashboardOverview({ onNavigate }) {
             className="bc-card flex items-start gap-4 p-5"
             key={metric.labelKey}
           >
-            <span
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${toneStyles[metric.tone]}`}
-            >
-              <Icon name={metric.icon} />
-            </span>
             <div className="min-w-0 flex-1">
               <p className="max-w-[190px] text-sm font-bold leading-5 text-slate-900">
                 {t(metric.labelKey)}
