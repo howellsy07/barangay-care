@@ -83,7 +83,7 @@ function SidebarContent({ activePage, navigationItems, onNavigate, collapsed, on
     <>
       <div className={`flex h-[72px] items-center ${collapsed ? 'justify-center px-3' : 'gap-3 px-5'}`}>
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-white/60 bg-white text-[#0F2942]">
-          <img alt="BarangayCare Logo" className="h-9 w-9 object-contain" src={logo} />
+          <img alt="BarangayCare Logo" className="h-10 w-10 object-contain shrink-0" src={logo} />
         </div>
         {!collapsed && (
           <div className="min-w-0">
@@ -250,6 +250,7 @@ export default function Layout({ children, activePage, onNavigate }) {
             >
               <Icon name="menu" />
             </button>
+            <img alt="BarangayCare Logo" className="h-10 w-10 object-contain shrink-0" src={logo} />
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-white sm:text-base">
                 {activeTitle}

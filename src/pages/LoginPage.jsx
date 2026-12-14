@@ -69,10 +69,10 @@ export default function LoginPage() {
       <img
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 select-none opacity-[0.05] blur-[1px] object-contain"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 select-none opacity-[0.06] blur-[2px] object-contain"
         src={logo}
       />
-      <section className="bc-card relative z-10 w-full max-w-md overflow-hidden">
+      <section className="bc-card relative z-10 w-full max-w-md overflow-hidden bg-white">
         <div className="flex justify-end px-6 pt-5">
           <div
             aria-label={t('language.label')}
@@ -107,7 +107,7 @@ export default function LoginPage() {
 
         <div className="px-6 pb-7 pt-2 sm:px-8">
           <header className="text-center">
-            <img alt="BarangayCare Logo" className="mx-auto h-16 w-16 object-contain" src={logo} />
+            <img alt="BarangayCare Logo" className="h-28 w-28 object-contain mx-auto mb-3" src={logo} />
             <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
               BarangayCare
             </h1>
