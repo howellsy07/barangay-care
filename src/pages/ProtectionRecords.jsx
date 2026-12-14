@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { ShieldCheck } from 'lucide-react';
+import { Baby, Shield, ShieldAlert, ShieldCheck, Users } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useRole } from '../context/RoleContext';
 import { useData } from '../context/DataContext';
@@ -154,7 +154,7 @@ export default function ProtectionRecords() {
   const selectedCase = cases.find((caseRecord) => caseRecord.id === selectedCaseId);
   const activeCases = cases.filter((caseRecord) => caseRecord.status !== 'Closed');
   const counters = [
-    { key: 'protection.kpiActive', value: activeCases.length, tone: 'navy' },
+    { key: 'protection.kpiActive', value: activeCases.length, tone: 'navy', icon: Shield },
     {
       key: 'protection.kpiVawc',
       value: activeCases.filter(
@@ -163,11 +163,13 @@ export default function ProtectionRecords() {
           caseRecord.referrals.includes('Barangay Protection Order (BPO)'),
       ).length,
       tone: 'rose',
+      icon: ShieldAlert,
     },
     {
       key: 'protection.kpiBcpc',
       value: activeCases.filter((caseRecord) => caseRecord.category === 'BCPC').length,
       tone: 'violet',
+      icon: Baby,
     },
     {
       key: 'protection.kpiCommunity',
@@ -176,6 +178,7 @@ export default function ProtectionRecords() {
           caseRecord.category === 'Senior Citizen Welfare' || caseRecord.category === 'PWD Assistance',
       ).length,
       tone: 'teal',
+      icon: Users,
     },
   ];
 
@@ -406,6 +409,7 @@ export default function ProtectionRecords() {
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {counters.map((counter) => {
             const tone = 'bg-[#0F2942] text-white';
+            const KpiIcon = counter.icon;
             return (
               <article
                 className="bc-card flex items-center justify-between gap-3 px-4 py-4"
@@ -418,7 +422,7 @@ export default function ProtectionRecords() {
                   </p>
                 </div>
                 <span className={`flex h-10 w-10 items-center justify-center rounded-md ${tone}`}>
-                  <Icon name="shield" />
+                  <KpiIcon aria-hidden="true" className="h-5 w-5" />
                 </span>
               </article>
             );

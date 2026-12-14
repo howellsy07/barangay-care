@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { HeartHandshake } from 'lucide-react';
+import { BadgeCheck, CheckCircle2, Clock, FileText, HeartHandshake } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useRole } from '../context/RoleContext';
 import { useData } from '../context/DataContext';
@@ -189,7 +189,7 @@ export default function CommunityAssistance() {
             labelKey: 'assistance.totalRequests',
             value: roleRequests.length,
             tone: 'teal',
-            icon: 'assistance',
+            icon: FileText,
           },
           {
             labelKey: 'assistance.pendingReview',
@@ -197,13 +197,13 @@ export default function CommunityAssistance() {
               ['Pending', 'Verified'].includes(request.status),
             ).length,
             tone: 'amber',
-            icon: 'search',
+            icon: Clock,
           },
           {
             labelKey: 'assistance.readyForRelease',
             value: roleRequests.filter((request) => request.status === 'Approved').length,
             tone: 'blue',
-            icon: 'check',
+            icon: CheckCircle2,
           },
         ]
       : [
@@ -211,25 +211,25 @@ export default function CommunityAssistance() {
             labelKey: 'assistance.totalRequests',
             value: roleRequests.length,
             tone: 'slate',
-            icon: 'assistance',
+            icon: FileText,
           },
           {
             labelKey: 'assistance.pendingVerification',
             value: roleRequests.filter((request) => request.status === 'Pending').length,
             tone: 'amber',
-            icon: 'search',
+            icon: Clock,
           },
           {
             labelKey: 'assistance.approvedForRelease',
             value: roleRequests.filter((request) => request.status === 'Approved').length,
             tone: 'blue',
-            icon: 'check',
+            icon: CheckCircle2,
           },
           {
             labelKey: 'assistance.releasedCompleted',
             value: roleRequests.filter((request) => request.status === 'Released').length,
             tone: 'emerald',
-            icon: 'check',
+            icon: BadgeCheck,
           },
         ];
 
@@ -452,6 +452,7 @@ export default function CommunityAssistance() {
       <div className={`grid gap-3 ${role === 'resident' ? 'sm:grid-cols-3' : 'sm:grid-cols-2 xl:grid-cols-4'}`}>
         {counters.map((counter) => {
           const iconTone = 'bg-[#0F2942] text-white';
+          const KpiIcon = counter.icon;
           return (
             <article
               className="bc-card flex items-center justify-between gap-3 px-4 py-4"
@@ -464,7 +465,7 @@ export default function CommunityAssistance() {
                 </p>
               </div>
               <span className={`flex h-10 w-10 items-center justify-center rounded-md ${iconTone}`}>
-                <Icon name={counter.icon} />
+                <KpiIcon aria-hidden="true" className="h-5 w-5" />
               </span>
             </article>
           );

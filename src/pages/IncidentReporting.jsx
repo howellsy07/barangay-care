@@ -350,7 +350,6 @@ export default function IncidentReporting() {
         actionLabel={t('incident.newButton')}
         actionRef={incidentTriggerRef}
         icon={AlertTriangle}
-        meta={t('incident.blotterYear', { year: new Date().getFullYear() })}
         onAction={openIncidentModal}
         subtitle={t(role === 'resident' ? 'role.myPortalIntro' : 'incident.pageIntro')}
         title={t(role === 'resident' ? 'role.mySubmittedReports' : 'title.incidents')}

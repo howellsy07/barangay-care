@@ -140,7 +140,7 @@ export default function ResidentDirectory() {
       .filter((householdNumber) => !initialHouseholds.has(householdNumber)),
   ).size;
   const counters = [
-    { key: 'directory.kpiResidents', value: (3420 + addedResidents.length).toLocaleString(), detail: 'directory.kpiResidentsDetail', tone: 'navy', icon: 'residents' },
+    { key: 'directory.kpiResidents', value: residents.length.toLocaleString(), detail: 'directory.kpiResidentsDetail', tone: 'navy', icon: 'residents' },
     { key: 'directory.kpiHouseholds', value: (785 + additionalHouseholds).toLocaleString(), detail: 'directory.kpiHouseholdsDetail', tone: 'teal', icon: 'home' },
     {
       key: 'directory.kpiPriority',
@@ -360,7 +360,11 @@ export default function ResidentDirectory() {
                   <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
                     {counter.value}
                   </p>
-                  <p className="mt-1 text-[11px] text-slate-700">{t(counter.detail)}</p>
+                  <p className="mt-1 text-[11px] text-slate-700">
+                    {counter.key === 'directory.kpiResidents'
+                      ? '3,420 total barangay census'
+                      : t(counter.detail)}
+                  </p>
                 </div>
                 <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${tone}`}>
                   <Icon name={counter.icon} />

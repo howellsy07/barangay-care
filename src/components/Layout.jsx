@@ -198,7 +198,7 @@ export default function Layout({ children, activePage, onNavigate }) {
       <div className="flex flex-1">
       <aside
         className={`relative hidden shrink-0 flex-col bg-[#0F2942] transition-[width] duration-200 lg:flex ${
-          sidebarCollapsed ? 'w-[76px]' : 'w-[260px]'
+          sidebarCollapsed ? 'w-[76px]' : 'w-[280px]'
         }`}
       >
         <SidebarContent
@@ -250,7 +250,6 @@ export default function Layout({ children, activePage, onNavigate }) {
             >
               <Icon name="menu" />
             </button>
-            <img alt="BarangayCare Logo" className="h-10 w-10 object-contain shrink-0" src={logo} />
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-white sm:text-base">
                 {activeTitle}
