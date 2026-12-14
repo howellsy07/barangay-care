@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useData } from '../context/DataContext';
 import { demoProfiles, useRole } from '../context/RoleContext';
+import logo from './barangaycare-logo.png';
 
 const navigation = [
   { key: 'dashboard', labelKey: 'nav.dashboard', titleKey: 'title.dashboard', icon: 'dashboard' },
@@ -82,7 +83,7 @@ function SidebarContent({ activePage, navigationItems, onNavigate, collapsed, on
     <>
       <div className={`flex h-[72px] items-center ${collapsed ? 'justify-center px-3' : 'gap-3 px-5'}`}>
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-white/60 bg-white text-[#0F2942]">
-          <Icon name="protection" className="h-6 w-6" />
+          <img alt="BarangayCare Logo" className="h-9 w-9 object-contain" src={logo} />
         </div>
         {!collapsed && (
           <div className="min-w-0">

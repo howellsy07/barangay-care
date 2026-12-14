@@ -1,5 +1,6 @@
 import { useLanguage } from '../context/LanguageContext';
 import { useRole } from '../context/RoleContext';
+import logo from './barangaycare-logo.png';
 
 function formatTimestamp(timestamp, lang) {
   const date = new Date(timestamp);
@@ -23,6 +24,7 @@ export default function ReferenceStub({
   return (
     <article aria-hidden="true" className="print-reference-stub">
       <header className="border-b-2 border-[#0F2942] pb-4 text-center">
+        <img alt="BarangayCare Logo" className="mx-auto h-12 w-12 object-contain" src={logo} />
         <p className="text-sm font-bold uppercase tracking-wide">{t('print.republic')}</p>
         <p className="mt-1 text-sm font-semibold">{t('print.city')}</p>
         <p className="mt-1 text-sm">{selectedBarangay}</p>

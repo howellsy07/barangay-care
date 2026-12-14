@@ -1,24 +1,7 @@
 import { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { barangayOptions, demoAccounts, useRole } from '../context/RoleContext';
-
-function ShieldIcon({ className = 'h-7 w-7' }) {
-  return (
-    <svg
-      aria-hidden="true"
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="1.8"
-      viewBox="0 0 24 24"
-    >
-      <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
-      <path d="m9 12 2 2 4-4" />
-    </svg>
-  );
-}
+import logo from '../components/barangaycare-logo.png';
 
 function EyeIcon({ visible }) {
   return (
@@ -82,8 +65,14 @@ export default function LoginPage() {
       <div className="flex min-h-9 items-center border-b border-slate-700 bg-[#0F2942] px-3 py-1 text-[10px] font-medium text-white sm:px-6 sm:text-xs">
         {t('tenant.masthead')}
       </div>
-      <div className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6">
-      <section className="bc-card w-full max-w-md overflow-hidden">
+      <div className="relative flex flex-1 items-center justify-center px-4 py-8 sm:px-6">
+      <img
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 select-none opacity-[0.05] blur-[1px] object-contain"
+        src={logo}
+      />
+      <section className="bc-card relative z-10 w-full max-w-md overflow-hidden">
         <div className="flex justify-end px-6 pt-5">
           <div
             aria-label={t('language.label')}
@@ -118,9 +107,7 @@ export default function LoginPage() {
 
         <div className="px-6 pb-7 pt-2 sm:px-8">
           <header className="text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-md bg-[#0F2942] text-white">
-              <ShieldIcon />
-            </div>
+            <img alt="BarangayCare Logo" className="mx-auto h-16 w-16 object-contain" src={logo} />
             <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
               BarangayCare
             </h1>
