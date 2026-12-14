@@ -38,15 +38,17 @@ export default function PageHeader({
       </div>
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 sm:justify-end">
         {meta && <span className="text-xs font-medium text-slate-700">{meta}</span>}
-        <button
-          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-[#0F2942] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#173A59] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
-          onClick={onAction}
-          ref={actionRef}
-          type="button"
-        >
-          <Plus aria-hidden="true" className="h-[18px] w-[18px]" />
-          {actionLabel}
-        </button>
+        {actionLabel && (
+          <button
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-[#0F2942] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#173A59] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2942]"
+            onClick={onAction}
+            ref={actionRef}
+            type="button"
+          >
+            <Plus aria-hidden="true" className="h-[18px] w-[18px]" />
+            {actionLabel}
+          </button>
+        )}
       </div>
     </header>
   );

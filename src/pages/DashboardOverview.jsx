@@ -275,12 +275,10 @@ export default function DashboardOverview({ onNavigate }) {
   return (
     <section className="mx-auto max-w-[1440px] space-y-6">
       <PageHeader
-        actionLabel={t('dashboard.logIncident')}
         icon={LayoutDashboard}
         meta={new Intl.DateTimeFormat(lang === 'tl' ? 'fil-PH' : 'en-PH', {
           dateStyle: 'full',
         }).format(new Date())}
-        onAction={() => onNavigate('incidents')}
         subtitle={t(role === 'resident' ? 'role.myPortalIntro' : 'dashboard.intro')}
         title={t(role === 'resident' ? 'role.myPortal' : 'title.dashboard')}
       />
