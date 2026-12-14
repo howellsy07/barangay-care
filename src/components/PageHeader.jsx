@@ -3,7 +3,6 @@ import { useLanguage } from '../context/LanguageContext';
 import { useRole } from '../context/RoleContext';
 
 export default function PageHeader({
-  icon: ModuleIcon,
   title,
   subtitle,
   meta,
@@ -17,9 +16,6 @@ export default function PageHeader({
   return (
     <header className="flex flex-col justify-between gap-4 rounded-md border border-slate-300 border-l-4 border-l-[#D97706] bg-white p-4 sm:flex-row sm:items-center sm:p-5">
       <div className="flex min-w-0 items-center gap-3">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#0F2942] text-white">
-          <ModuleIcon aria-hidden="true" className="h-6 w-6" />
-        </span>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-xl font-bold tracking-tight text-[#0F2942] sm:text-2xl">
