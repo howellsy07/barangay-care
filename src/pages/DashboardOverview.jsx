@@ -10,18 +10,21 @@ const followUps = [
     titleKey: 'dashboard.luponMediation',
     detail: 'IR-2026-0182 · Purok 4',
     tone: 'amber',
+    page: 'incidents',
   },
   {
     time: '1:00 PM',
     titleKey: 'dashboard.medicalAid',
     detail: 'BC-2026-0418 · Purok 2',
     tone: 'teal',
+    page: 'assistance',
   },
   {
     time: '3:00 PM',
     titleKey: 'dashboard.luponMediation',
     detail: 'IR-2026-0176 · Purok 1',
     tone: 'amber',
+    page: 'incidents',
   },
 ];
 
@@ -166,32 +169,35 @@ function StatusBadge({ status, t }) {
 
 export default function DashboardOverview({ onNavigate }) {
   const { lang, t } = useLanguage();
-  const { role, currentUser } = useRole();
+  const { role, currentUser, canAccess } = useRole();
   const { incidents, assistanceRequests, protectionCases, residents } = useData();
   const allActivities = [
-    ...assistanceRequests.map((request) => ({
+    ...(canAccess('assistance') ? assistanceRequests : []).map((request) => ({
       reference: request.id,
       categoryKey: 'category.assistance',
+      page: 'assistance',
       resident: request.resident,
       purok: request.purok,
       status: request.status,
       dateValue: request.date,
       sortValue: request.createdAt || request.date,
     })),
-    ...incidents.map((incident) => ({
+    ...(canAccess('incidents') ? incidents : []).map((incident) => ({
       reference: incident.id,
       categoryKey: 'category.incident',
+      page: 'incidents',
       resident: incident.complainant,
       purok: incident.purok,
       status: mapIncidentStatus(incident.status),
       dateValue: incident.dateFiled,
       sortValue: incident.createdAt || incident.dateFiled,
     })),
-    ...protectionCases.map((caseRecord) => ({
+    ...(canAccess('protection') ? protectionCases : []).map((caseRecord) => ({
       reference: caseRecord.id,
       categoryKey: 'category.protection',
       resident:
-        role === 'staff' && caseRecord.isSensitive
+        role === 'staff' &&
+        (caseRecord.isSensitive || ['VAWC', 'BCPC'].includes(caseRecord.category))
           ? caseRecord.maskedName
           : caseRecord.clientName,
       purok: caseRecord.purok,
@@ -238,6 +244,7 @@ export default function DashboardOverview({ onNavigate }) {
       detailKey: 'dashboard.assistanceDetail',
       icon: 'assistance',
       tone: 'teal',
+      page: 'assistance',
     },
     {
       labelKey: 'dashboard.openBlotter',
@@ -250,6 +257,7 @@ export default function DashboardOverview({ onNavigate }) {
       },
       icon: 'incident',
       tone: 'amber',
+      page: 'incidents',
     },
     {
       labelKey: 'dashboard.activeProtection',
@@ -257,6 +265,7 @@ export default function DashboardOverview({ onNavigate }) {
       detailKey: 'dashboard.protectionDetail',
       icon: 'protection',
       tone: 'violet',
+      page: 'protection',
     },
     {
       labelKey: 'dashboard.registeredResidents',
@@ -264,13 +273,15 @@ export default function DashboardOverview({ onNavigate }) {
       detailKey: 'dashboard.residentDetail',
       icon: 'residents',
       tone: 'blue',
+      page: 'residents',
     },
   ];
-  const visibleMetrics = role === 'resident' ? residentMetrics : metrics;
-  const visibleServices =
+  const visibleMetrics =
     role === 'resident'
-      ? citizenServices.filter((service) => service.page !== 'protection')
-      : citizenServices;
+      ? residentMetrics
+      : metrics.filter((metric) => canAccess(metric.page));
+  const visibleServices = citizenServices.filter((service) => canAccess(service.page));
+  const visibleFollowUps = followUps.filter((followUp) => canAccess(followUp.page));
 
   return (
     <section className="mx-auto max-w-[1440px] space-y-6">
@@ -427,7 +438,7 @@ export default function DashboardOverview({ onNavigate }) {
           </div>
         </section>
 
-        {role !== 'resident' && (
+        {role !== 'resident' && visibleFollowUps.length > 0 && (
           <aside
             aria-labelledby="follow-ups-heading"
             className="bc-card"
@@ -446,7 +457,7 @@ export default function DashboardOverview({ onNavigate }) {
             </div>
           </div>
           <ol className="divide-y divide-slate-300 px-5">
-            {followUps.map((followUp) => (
+            {visibleFollowUps.map((followUp) => (
               <li className="flex gap-3 py-4" key={`${followUp.time}-${followUp.title}`}>
                 <span
                   className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0F2942]"

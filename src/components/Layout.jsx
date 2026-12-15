@@ -10,6 +10,7 @@ const navigation = [
   { key: 'incidents', labelKey: 'nav.incidents', titleKey: 'title.incidents', icon: 'incident' },
   { key: 'protection', labelKey: 'nav.protection', titleKey: 'title.protection', icon: 'protection' },
   { key: 'residents', labelKey: 'nav.residents', titleKey: 'title.residents', icon: 'residents' },
+  { key: 'system-admin', labelKey: 'nav.systemAdmin', titleKey: 'title.systemAdmin', icon: 'systemAdmin' },
 ];
 
 function Icon({ name, className = 'h-5 w-5' }) {
@@ -45,6 +46,12 @@ function Icon({ name, className = 'h-5 w-5' }) {
         <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
         <circle cx="10" cy="7" r="4" />
         <path d="M20 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" />
+      </>
+    ),
+    systemAdmin: (
+      <>
+        <circle cx="12" cy="12" r="3" />
+        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.6 2.8-.2-.1a1.7 1.7 0 0 0-1.9.3l-.2.1h-3.2l-.1-.2a1.7 1.7 0 0 0-1.5-1.1 1.7 1.7 0 0 0-1.5 1.1l-.1.2H6.3l-.2-.1a1.7 1.7 0 0 0-1.9-.3l-.2.1-1.6-2.8.1-.1a1.7 1.7 0 0 0 .3-1.9l-.1-.2v-3.2l.2-.1a1.7 1.7 0 0 0 1.1-1.5 1.7 1.7 0 0 0-1.1-1.5l-.2-.1V5.3l.1-.2a1.7 1.7 0 0 0 .3-1.9l-.1-.2 2.8-1.6.1.1a1.7 1.7 0 0 0 1.9.3l.2-.1h3.2l.1.2a1.7 1.7 0 0 0 1.5 1.1 1.7 1.7 0 0 0 1.5-1.1l.1-.2h3.2l.2.1a1.7 1.7 0 0 0 1.9.3l.2-.1 1.6 2.8-.1.1a1.7 1.7 0 0 0-.3 1.9l.1.2v3.2l-.2.1a1.7 1.7 0 0 0-1.1 1.5 1.7 1.7 0 0 0 1.1 1.5l.2.1V15Z" />
       </>
     ),
     menu: (

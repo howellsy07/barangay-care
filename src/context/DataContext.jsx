@@ -12,6 +12,7 @@ const storageKeys = {
   protectionCases: 'barangaycare_protection_v1',
   residents: 'barangaycare_residents_v1',
 };
+const dataStorageKeys = Object.values(storageKeys);
 
 function cloneRecords(records) {
   return JSON.parse(JSON.stringify(records));
@@ -164,10 +165,7 @@ export function DataProvider({ children }) {
   const resetDemoData = useCallback(() => {
     if (typeof window !== 'undefined') {
       try {
-        const keysToClear = Array.from({ length: window.localStorage.length }, (_, index) =>
-          window.localStorage.key(index),
-        ).filter((key) => key?.startsWith('barangaycare_'));
-        keysToClear.forEach((key) => window.localStorage.removeItem(key));
+        dataStorageKeys.forEach((key) => window.localStorage.removeItem(key));
       } catch (error) {
         console.error('Unable to clear BarangayCare localStorage data.', error);
       }

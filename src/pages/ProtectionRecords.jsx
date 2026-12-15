@@ -79,6 +79,18 @@ function formatDate(value, lang) {
   }).format(new Date(`${value}T12:00:00`));
 }
 
+function shouldMaskCase(caseRecord, role) {
+  return (
+    ['staff', 'admin'].includes(role) &&
+    (caseRecord.isSensitive || ['VAWC', 'BCPC'].includes(caseRecord.category))
+  );
+}
+
+function maskedCaseName(caseRecord) {
+  if (caseRecord.category === 'VAWC') return caseRecord.maskedName || 'VAWC-ANON-014';
+  return caseRecord.maskedName || 'Restricted';
+}
+
 function Icon({ name, className = 'h-5 w-5' }) {
   const paths = {
     shield: (
@@ -379,19 +391,24 @@ export default function ProtectionRecords() {
     return note.textKey ? t(note.textKey) : note.text;
   }
 
-  if (role !== 'staff' && role !== 'protection') return null;
+  if (!['staff', 'protection', 'admin'].includes(role)) return null;
 
   return (
     <Fragment>
       <section className="mx-auto max-w-[1440px] space-y-6">
         <PageHeader
-          actionLabel={t('protection.newReferral')}
+          actionLabel={role === 'admin' ? undefined : t('protection.newReferral')}
           actionRef={referralTriggerRef}
           icon={ShieldCheck}
-          onAction={openReferralModal}
+          onAction={role === 'admin' ? undefined : openReferralModal}
           subtitle={t('protection.intro')}
           title={t('title.protection')}
         />
+        {role === 'admin' && (
+          <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950" role="note">
+            {t('protection.adminPrivacyNotice')}
+          </div>
+        )}
 
         <div
           className="flex gap-3 rounded-md border border-slate-300 border-l-4 border-l-[#D97706] bg-amber-50 px-4 py-4 text-amber-950 sm:px-5"
@@ -530,7 +547,7 @@ export default function ProtectionRecords() {
               </thead>
               <tbody>
                 {visibleCases.map((caseRecord) => {
-                  const masked = role === 'staff' && caseRecord.isSensitive;
+                  const masked = shouldMaskCase(caseRecord, role);
                   return (
                     <tr className="align-top transition hover:bg-slate-100" key={caseRecord.id}>
                       <td className="whitespace-nowrap px-4 py-4 pl-5 text-xs font-semibold text-[#0F2942]">
@@ -541,7 +558,7 @@ export default function ProtectionRecords() {
                       </td>
                       <td className="px-4 py-4">
                         <p className="text-sm font-medium text-slate-800">
-                          {masked ? caseRecord.maskedName : caseRecord.clientName}
+                          {masked ? maskedCaseName(caseRecord) : caseRecord.clientName}
                         </p>
                         <p className="mt-1 text-xs text-slate-700">
                           {masked ? t('protection.restrictedAge') : ageLabel(caseRecord.ageGroup)}
@@ -628,13 +645,13 @@ export default function ProtectionRecords() {
                       {categoryLabel(selectedCase.category)}
                     </p>
                     <p className="mt-1 text-base font-semibold text-slate-900">
-                      {role === 'staff' && selectedCase.isSensitive
-                        ? selectedCase.maskedName
+                      {shouldMaskCase(selectedCase, role)
+                        ? maskedCaseName(selectedCase)
                         : selectedCase.clientName}
                     </p>
                     <p className="mt-1 text-sm text-slate-700">
                       {selectedCase.purok} ·{' '}
-                      {role === 'staff' && selectedCase.isSensitive
+                      {shouldMaskCase(selectedCase, role)
                         ? t('protection.restrictedAge')
                         : ageLabel(selectedCase.ageGroup)}
                     </p>
@@ -661,7 +678,7 @@ export default function ProtectionRecords() {
                 <h3 className="text-base font-bold uppercase tracking-wide text-slate-900">
                   {t('protection.narrative')}
                 </h3>
-                {role === 'staff' && selectedCase.isSensitive ? (
+                {shouldMaskCase(selectedCase, role) ? (
                   <div className="mt-2 flex gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
                     <Icon name="lock" className="mt-0.5 h-5 w-5 shrink-0" />
                     <p>{t('protection.lockedNotice')}</p>

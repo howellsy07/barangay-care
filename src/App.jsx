@@ -9,23 +9,34 @@ import IncidentReporting from './pages/IncidentReporting';
 import LoginPage from './pages/LoginPage';
 import ProtectionRecords from './pages/ProtectionRecords';
 import ResidentDirectory from './pages/ResidentDirectory';
+import SystemAdmin from './pages/SystemAdmin';
 
 function AppContent() {
   const { role, canAccess } = useRole();
   const [activePage, setActivePage] = useState('dashboard');
 
   useEffect(() => {
-    if (!role || !canAccess(activePage)) setActivePage('dashboard');
+    if (!role) {
+      setActivePage('dashboard');
+    } else if (!canAccess(activePage)) {
+      setActivePage(role === 'admin' ? 'system-admin' : 'dashboard');
+    }
   }, [activePage, canAccess, role]);
 
   if (!role) return <LoginPage />;
 
-  const pageToRender = canAccess(activePage) ? activePage : 'dashboard';
+  const pageToRender = canAccess(activePage)
+    ? activePage
+    : role === 'admin'
+      ? 'system-admin'
+      : 'dashboard';
 
   return (
     <Layout activePage={activePage} onNavigate={setActivePage}>
       {pageToRender === 'residents' ? (
         <ResidentDirectory />
+      ) : pageToRender === 'system-admin' ? (
+        <SystemAdmin />
       ) : pageToRender === 'protection' ? (
         <ProtectionRecords />
       ) : pageToRender === 'incidents' ? (
